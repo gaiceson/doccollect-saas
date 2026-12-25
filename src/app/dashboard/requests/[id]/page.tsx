@@ -107,7 +107,7 @@ export default async function RequestPage({ params, searchParams }: { params: Pr
                       )}
                     </td>
                     <td>{i.expires_on ?? d.common.none}</td>
-                    <td>{active && (i.status === 'uploaded' || i.status === 'approved') && <ReviewForms d={d} itemId={i.id} back={back} canApprove={i.status === 'uploaded'} />}</td>
+                    <td>{active && (i.status === 'uploaded' || i.status === 'approved') && <ReviewForms d={d} itemId={i.id} fileId={i.current_file_id ?? ''} back={back} canApprove={i.status === 'uploaded'} />}</td>
                   </tr>
                 );
               })}

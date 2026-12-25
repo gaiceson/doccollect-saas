@@ -67,6 +67,10 @@ export function submitUpload(db: Db, input: UploadInput): FileRow {
   };
   file.storage_key = storageKey(workspace.id, file.id);
 
+  // A file that is replaced before anyone reviewed it has no audit value. Dropping it bounds how much
+  // disk a link holder can consume: at most one unreviewed file per document.
+  const superseded = item.status === 'uploaded' ? item.file : null;
+
   saveFile(file.storage_key, input.bytes);
   try {
     db.transaction(() => {
@@ -90,6 +94,7 @@ export function submitUpload(db: Db, input: UploadInput): FileRow {
         )
         .run(file.id, expiresOn || null, now, item.id, request.id, item.status, item.expires_on);
       if (res.changes !== 1) throw new AppError('item_locked');
+      if (superseded) db.prepare('DELETE FROM files WHERE id = ? AND workspace_id = ?').run(superseded.id, workspace.id);
       logAudit(db, {
         workspaceId: workspace.id,
         actor: { type: 'recipient', label: `${recipient.company_name} <${recipient.email}>`, ip: input.ip },
@@ -113,6 +118,7 @@ export function submitUpload(db: Db, input: UploadInput): FileRow {
     deleteFile(file.storage_key);
     throw e;
   }
+  if (superseded) deleteFile(superseded.storage_key);
   return file;
 }
 

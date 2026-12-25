@@ -16,10 +16,10 @@ import { addTemplateItem, createTemplate, deleteTemplate, deleteTemplateItem } f
 import { archiveRequest, createRequest, regenerateLink, resendInvite } from '@/lib/services/requests';
 import { approveItem, rejectItem } from '@/lib/services/review';
 import { MAX_LOGO_BYTES, renameWorkspace, updateBranding } from '@/lib/services/branding';
-import { createCheckout } from '@/lib/billing/creem';
+import { startPlanChange } from '@/lib/billing/webhook';
 import { cookies } from 'next/headers';
 
-type FlashKey = 'saved' | 'created' | 'deleted' | 'approved' | 'rejected' | 'archived' | 'regenerated' | 'invited';
+type FlashKey = 'saved' | 'created' | 'deleted' | 'approved' | 'rejected' | 'archived' | 'regenerated' | 'invited' | 'upgraded';
 
 function withParam(path: string, key: 'ok' | 'error', value: string): string {
   const [base, hash] = path.split('#');
@@ -180,7 +180,7 @@ export async function approveItemAction(form: FormData): Promise<void> {
   const ctx = await requireAuth();
   const actor = await actorOf(ctx);
   const back = backPath(form, '/dashboard');
-  const res = await attempt(() => approveItem(getDb(), ctx.workspace.id, actor, field(form, 'itemId')));
+  const res = await attempt(() => approveItem(getDb(), ctx.workspace.id, actor, field(form, 'itemId'), field(form, 'fileId')));
   if (!res.ok) fail(back, res.code);
   done(back, 'approved');
 }
@@ -189,7 +189,7 @@ export async function rejectItemAction(form: FormData): Promise<void> {
   const ctx = await requireAuth();
   const actor = await actorOf(ctx);
   const back = backPath(form, '/dashboard');
-  const res = await attempt(() => rejectItem(getDb(), ctx.workspace, actor, field(form, 'itemId'), field(form, 'reason')));
+  const res = await attempt(() => rejectItem(getDb(), ctx.workspace, actor, field(form, 'itemId'), field(form, 'reason'), field(form, 'fileId')));
   if (!res.ok) fail(back, res.code);
   done(back, 'rejected');
 }
@@ -199,12 +199,13 @@ export async function rejectItemAction(form: FormData): Promise<void> {
 export async function startCheckoutAction(form: FormData): Promise<void> {
   const ctx = await requireAuth();
   const plan = field(form, 'plan');
-  const res = await attempt(() => {
+  const res = await attempt(async () => {
     if (!isPaidPlan(plan)) throw new AppError('invalid_input');
-    return createCheckout({ plan, workspaceId: ctx.workspace.id, email: ctx.user.email });
+    return startPlanChange(getDb(), ctx.workspace, { ...(await actorOf(ctx)), email: ctx.user.email }, plan);
   });
   if (!res.ok) fail('/dashboard/billing', res.code);
-  redirect(res.value);
+  if (res.value.kind === 'upgraded') done('/dashboard/billing', 'upgraded');
+  redirect(res.value.url);
 }
 
 // ── Settings ─────────────────────────────────────────────────────────

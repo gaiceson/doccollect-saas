@@ -156,4 +156,11 @@ describe('magic link lifecycle', () => {
     resendInvite(db, s.workspace, s.actor, s.requestId);
     expect(count(db, 'email_outbox', `template = 'request_invite'`)).toBe(2);
   });
+
+  it('caps re-sent invitations per request', async () => {
+    const s = await makeScenario(db);
+    for (let i = 0; i < 5; i++) resendInvite(db, s.workspace, s.actor, s.requestId);
+    await expectCode(() => resendInvite(db, s.workspace, s.actor, s.requestId), 'rate_limited');
+    expect(count(db, 'email_outbox', `template = 'request_invite'`)).toBe(6);
+  });
 });

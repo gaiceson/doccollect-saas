@@ -26,6 +26,7 @@ export const ko: Dict = {
     expiry_past: '만료일은 과거 날짜일 수 없습니다.',
     reason_required: '거래처가 수정할 내용을 알 수 있도록 반려 사유를 입력해 주세요.',
     invalid_state: '현재 상태에서는 수행할 수 없는 작업입니다.',
+    stale_review: '이 페이지를 연 뒤 거래처가 새 파일을 업로드했습니다. 최신 파일을 확인한 후 다시 결정해 주세요.',
     billing_not_configured: '온라인 결제가 아직 설정되지 않았습니다. 고객센터로 문의해 주세요.',
     billing_failed: '결제 페이지를 열 수 없습니다. 잠시 후 다시 시도해 주세요.',
     color_invalid: '색상은 6자리 HEX 코드로 입력해 주세요. 예: #2563eb',
@@ -170,6 +171,7 @@ export const ko: Dict = {
     invited: '안내 이메일을 발송했습니다.',
     uploaded: '업로드가 완료되었습니다. 감사합니다!',
     checkout: '감사합니다! 결제가 확인되는 즉시 요금제가 변경됩니다.',
+    upgraded: '요금제가 업그레이드되었습니다.',
   },
   dash: {
     title: '개요',
@@ -292,6 +294,7 @@ export const ko: Dict = {
     statuses: { none: '구독 없음', active: '이용 중', canceling: '기간 종료 시 해지 예정', canceled: '해지됨', expired: '만료됨', paused: '일시 중지' },
     accessUntil: '이용 가능 기한',
     upgradeTo: '업그레이드:',
+    prorationHint: '기존 구독이 그대로 업그레이드되며, 일할 계산된 차액이 등록된 결제 수단으로 즉시 결제됩니다.',
     manage: '구독 관리',
     manageHint: '고객 포털에서 결제 수단 변경, 영수증 다운로드, 구독 해지를 할 수 있습니다.',
     notConfigured: '이 서버에는 아직 온라인 결제가 설정되지 않았습니다.',

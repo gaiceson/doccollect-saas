@@ -54,6 +54,8 @@ export const LIMITS = {
   signupIp: [20, 60 * 60],
   uploadIp: [60, 10 * 60],
   uploadRequest: [120, 60 * 60],
+  /** Re-sent invitation emails per request, so a recipient cannot be mail-bombed. */
+  inviteResend: [5, 60 * 60],
 } as const satisfies Record<string, readonly [number, number]>;
 
 export function hit(db: Db, policy: keyof typeof LIMITS, subject: string, now?: number): RateLimitResult {

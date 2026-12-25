@@ -56,7 +56,7 @@ npm run start                          # listens on PORT (default 3000)
 Run it under a process manager, e.g. `pm2 start npm --name doccollect -- run start`, and point the Cloudflare Tunnel at `http://localhost:3000`.
 
 - **Data lives in `.data/`** (`doccollect.db` + `uploads/`). Back this directory up.
-- **Expiry reminder emails** — add a daily cron job:
+- **Expiry reminder emails & email retries** — add a daily cron job (it also re-sends emails that failed or were interrupted, up to 5 attempts):
   `0 0 * * * curl -fsS -X POST -H "Authorization: Bearer $CRON_SECRET" http://127.0.0.1:3000/api/cron/expiry`
 - **Health check:** `GET /api/health`
 - On start, `validateEnv()` logs a `[doccollect:env]` warning for every missing or unsafe setting.
@@ -75,7 +75,9 @@ Run it under a process manager, e.g. `pm2 start npm --name doccollect -- run sta
 | `subscription.canceled` | Access kept until the paid period ends, then Free |
 | `subscription.expired`, `subscription.paused` | Downgrade to Free |
 
-Events are deduplicated by event id, ignored when older than the last applied event, and always logged in `billing_events`.
+Events are deduplicated by event id, ignored when older than the last applied event, and always logged in `billing_events`. While a subscription is live, only `checkout.completed` can move the workspace to a *different* subscription id, so a late renewal of a superseded subscription can never overwrite the current plan.
+
+**Pro → Business** does not open a second checkout: the existing subscription is upgraded in place via `POST /v1/subscriptions/{id}/upgrade` (prorated, charged immediately), so customers are never billed for two subscriptions. Downgrades and cancellations go through the customer portal.
 
 ## Environment variables
 
@@ -99,6 +101,7 @@ scripts/           db:migrate, db:seed, E2E server launcher
 ## Security notes
 
 - Magic links are `requestId.HMAC(APP_SECRET, requestId, tokenVersion)`. No token is stored; "Regenerate link" bumps the version and revokes old links.
+- Approve / reject is bound to the file the reviewer had on screen: if the recipient replaces it meanwhile, the decision is refused (`stale_review`). Archived requests are frozen.
 - Uploads are identified by magic bytes only; stored under random keys outside the web root and served as attachments with `nosniff`.
 - Session-authenticated mutations are Server Actions (built-in Origin check); the session cookie is `HttpOnly`, `SameSite=Lax`, and `Secure` when `APP_URL` is https.
 - The legal texts in `src/lib/i18n/legal.ts` are a starting point — have them reviewed before launch.

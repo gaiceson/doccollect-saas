@@ -90,7 +90,7 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
                     <td>{r.expires_on ?? d.common.none}</td>
                     <td className="small">{r.uploaded_at ? formatDateTime(r.uploaded_at) : d.common.none}</td>
                     <td>
-                      <ReviewForms d={d} itemId={r.item_id} back="/dashboard" canApprove />
+                      <ReviewForms d={d} itemId={r.item_id} fileId={r.file_id ?? ''} back="/dashboard" canApprove />
                     </td>
                   </tr>
                 ))}

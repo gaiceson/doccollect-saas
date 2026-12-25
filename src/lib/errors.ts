@@ -23,6 +23,7 @@ export const ERROR_CODES = [
   'expiry_past',
   'reason_required',
   'invalid_state',
+  'stale_review',
   'billing_not_configured',
   'billing_failed',
   'color_invalid',

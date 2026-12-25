@@ -1,5 +1,6 @@
 import { timingSafeEqual } from 'node:crypto';
 import { getDb } from '@/lib/db';
+import { retryPendingEmails } from '@/lib/email/send';
 import { pruneRateLimits } from '@/lib/rate-limit';
 import { sendExpiryReminders } from '@/lib/services/expiry';
 
@@ -20,6 +21,8 @@ export async function POST(req: Request) {
   if (!secret) return Response.json({ error: 'cron_not_configured' }, { status: 503 });
   if (!authorized(req.headers.get('authorization'), secret)) return Response.json({ error: 'unauthorized' }, { status: 401 });
   const db = getDb();
+  // Retry first: anything that failed on an earlier run (provider outage, restart) goes out before new mail is queued.
+  const retried = await retryPendingEmails(db);
   const reminders = sendExpiryReminders(db);
-  return Response.json({ ok: true, reminders, prunedRateLimits: pruneRateLimits(db) });
+  return Response.json({ ok: true, reminders, retried, prunedRateLimits: pruneRateLimits(db) });
 }

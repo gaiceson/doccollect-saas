@@ -3,6 +3,7 @@ import { PricingCards } from '@/components/PricingCards';
 import { LegalLinks } from '@/components/SiteChrome';
 import { requireAuth } from '@/lib/auth/current';
 import { billingConfigured, billingPortalUrl } from '@/lib/billing/creem';
+import { hasLiveSubscription } from '@/lib/billing/webhook';
 import { getI18n } from '@/lib/i18n/server';
 import { effectivePlan } from '@/lib/plans';
 
@@ -32,7 +33,7 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
       </section>
 
       {!configured && <p className="notice">{t.notConfigured}</p>}
-      <PricingCards d={d} current={plan} canCheckout={configured} />
+      <PricingCards d={d} current={plan} canCheckout={configured} inPlaceUpgrade={hasLiveSubscription(workspace)} />
 
       {portal && (
         <section className="card">

@@ -10,7 +10,7 @@ const RANK: Record<Plan, number> = { free: 0, pro: 1, business: 2 };
  * Plan cards. On the landing page they link to signup; on the billing page
  * (`current` set) higher tiers render a checkout button.
  */
-export function PricingCards({ d, current, canCheckout = false }: { d: Dict; current?: Plan; canCheckout?: boolean }) {
+export function PricingCards({ d, current, canCheckout = false, inPlaceUpgrade = false }: { d: Dict; current?: Plan; canCheckout?: boolean; inPlaceUpgrade?: boolean }) {
   return (
     <div className="grid-3">
       {ORDER.map((plan) => {
@@ -41,6 +41,7 @@ export function PricingCards({ d, current, canCheckout = false }: { d: Dict; cur
                 <button className="btn" disabled={!canCheckout}>
                   {d.billing.upgradeTo} {p.name}
                 </button>
+                {inPlaceUpgrade && <p className="hint">{d.billing.prorationHint}</p>}
               </form>
             ) : null}
           </section>

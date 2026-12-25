@@ -3,9 +3,9 @@ import { POST } from '@/app/api/webhooks/billing/route';
 import { setDbForTests, type Db } from '@/lib/db';
 import { listAudit } from '@/lib/audit';
 import { signCreemPayload } from '@/lib/billing/creem';
-import { isCreemEvent, processBillingEvent, type CreemEvent } from '@/lib/billing/webhook';
+import { hasLiveSubscription, isCreemEvent, processBillingEvent, startPlanChange, type CreemEvent } from '@/lib/billing/webhook';
 import { effectivePlan, limitsFor } from '@/lib/plans';
-import { count, makeTenant, reload, testDb, type Tenant } from '../helpers';
+import { count, expectCode, makeTenant, reload, testDb, type Tenant } from '../helpers';
 
 const ENV = { CREEM_PRODUCT_PRO: 'prod_pro', CREEM_PRODUCT_AGENCY: 'prod_biz' };
 const NOW = Date.UTC(2026, 11, 25, 12);
@@ -175,17 +175,101 @@ describe('cancellation and expiry', () => {
     expect(ws()).toMatchObject({ plan: 'pro', plan_status: 'active' });
   });
 
-  it('ignores the old subscription being cancelled after an upgrade to a new one', () => {
-    run(subscription('subscription.active', { product: 'prod_biz', sub: 'sub_2', at: NOW + 1000 }));
-    db.prepare('UPDATE workspaces SET billing_subscription_id = ? WHERE id = ?').run('sub_2', t.workspace.id);
+  /** A second checkout (new subscription sub_2 for Business) while Pro subscription sub_1 is still running. */
+  function switchToBusinessViaNewCheckout() {
+    const event = checkout('prod_biz', { created_at: NOW + 1000 });
+    (event.object!.subscription as { id: string }).id = 'sub_2';
+    expect(run(event)).toBe('plan_granted');
+    expect(ws()).toMatchObject({ plan: 'business', billing_subscription_id: 'sub_2' });
+  }
+
+  it('ignores the old subscription being cancelled after a switch to a new one', () => {
+    switchToBusinessViaNewCheckout();
     expect(run(subscription('subscription.canceled', { sub: 'sub_1', status: 'canceled', periodEnd: NOW - 1, at: NOW + 2000 }))).toBe('ignored_other_subscription');
     expect(ws().plan).toBe('business');
+  });
+
+  it.each(['subscription.paid', 'subscription.active', 'subscription.update'])('a later %s of the superseded subscription cannot overwrite the newer plan', (type) => {
+    switchToBusinessViaNewCheckout();
+    // Genuinely newer event (a renewal of the old Pro subscription), so the timestamp guard alone would not stop it.
+    expect(run(subscription(type, { sub: 'sub_1', product: 'prod_pro', at: NOW + 40 * DAY }), NOW + 40 * DAY)).toBe('ignored_other_subscription');
+    expect(ws()).toMatchObject({ plan: 'business', billing_subscription_id: 'sub_2' });
+  });
+
+  it('only a completed checkout may replace a live subscription', () => {
+    expect(run(subscription('subscription.active', { sub: 'sub_2', product: 'prod_biz', at: NOW + 1000 }))).toBe('ignored_other_subscription');
+    expect(ws()).toMatchObject({ plan: 'pro', billing_subscription_id: 'sub_1' });
+  });
+
+  it('accepts a brand-new subscription once the previous one has ended', () => {
+    run(subscription('subscription.expired', { at: NOW + 1000 }));
+    expect(run(subscription('subscription.active', { sub: 'sub_2', product: 'prod_biz', at: NOW + 2000 }))).toBe('plan_granted');
+    expect(ws()).toMatchObject({ plan: 'business', billing_subscription_id: 'sub_2' });
   });
 
   it('ignores a stale event that arrives after a newer one', () => {
     run(subscription('subscription.paid', { at: NOW + 60_000 }));
     expect(run(subscription('subscription.expired', { at: NOW + 30_000 }))).toBe('ignored_out_of_order');
     expect(ws().plan).toBe('pro');
+  });
+});
+
+describe('startPlanChange (checkout vs. in-place upgrade)', () => {
+  const BILLING_ENV = { ...ENV, APP_URL: 'https://doccollect.test', BILLING_PROVIDER: 'creem', CREEM_API_KEY: 'creem_live_key' };
+  const buyer = () => ({ ...t.actor, email: t.user.email });
+
+  it('opens a new checkout when the workspace has no running subscription', async () => {
+    const fetchMock = vi.fn(async () => Response.json({ checkout_url: 'https://checkout.creem.io/ch_9' }));
+    const res = await startPlanChange(db, ws(), buyer(), 'pro', BILLING_ENV, fetchMock as unknown as typeof fetch, NOW);
+    expect(res).toEqual({ kind: 'checkout', url: 'https://checkout.creem.io/ch_9' });
+    expect((fetchMock.mock.calls[0] as unknown as [string])[0]).toBe('https://api.creem.io/v1/checkouts');
+    expect(ws().plan).toBe('free'); // granted later, by webhook
+  });
+
+  it('upgrades the existing subscription in place instead of creating a second one', async () => {
+    run(checkout('prod_pro'));
+    const fetchMock = vi.fn(async () => Response.json({ id: 'sub_1', object: 'subscription', status: 'active', product: { id: 'prod_biz' } }));
+    const res = await startPlanChange(db, ws(), buyer(), 'business', BILLING_ENV, fetchMock as unknown as typeof fetch, NOW + 5000);
+    expect(res).toEqual({ kind: 'upgraded', plan: 'business' });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    const [url, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
+    expect(url).toBe('https://api.creem.io/v1/subscriptions/sub_1/upgrade');
+    expect(JSON.parse(init.body as string)).toEqual({ product_id: 'prod_biz', update_behavior: 'proration-charge-immediately' });
+    expect(ws()).toMatchObject({ plan: 'business', plan_status: 'active', billing_subscription_id: 'sub_1' });
+    expect(listAudit(db, t.workspace.id)[0]!.detail).toBe('pro → business (subscription upgrade)');
+    // The confirming webhook for the same subscription is consistent with the applied state.
+    expect(run(subscription('subscription.update', { product: 'prod_biz', at: NOW + 6000 }))).toBe('plan_granted');
+    expect(ws().plan).toBe('business');
+  });
+
+  it('leaves the plan untouched when Creem rejects or does not confirm the upgrade', async () => {
+    run(checkout('prod_pro'));
+    const spy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    for (const impl of [async () => new Response('no', { status: 422 }), async () => Response.json({ id: 'sub_1', product: { id: 'prod_pro' } })]) {
+      await expectCode(() => startPlanChange(db, ws(), buyer(), 'business', BILLING_ENV, impl as unknown as typeof fetch, NOW + 5000), 'billing_failed');
+    }
+    spy.mockRestore();
+    expect(ws()).toMatchObject({ plan: 'pro', billing_subscription_id: 'sub_1' });
+  });
+
+  it('refuses a same-tier or lower-tier "upgrade" without calling Creem', async () => {
+    run(checkout('prod_biz'));
+    const fetchMock = vi.fn();
+    await expectCode(() => startPlanChange(db, ws(), buyer(), 'pro', BILLING_ENV, fetchMock as unknown as typeof fetch, NOW), 'invalid_state');
+    await expectCode(() => startPlanChange(db, ws(), buyer(), 'business', BILLING_ENV, fetchMock as unknown as typeof fetch, NOW), 'invalid_state');
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('treats a cancelled-and-lapsed subscription as gone and starts a fresh checkout', async () => {
+    run(checkout('prod_pro'));
+    run(subscription('subscription.canceled', { status: 'canceled', periodEnd: NOW + DAY, at: NOW + 1000 }));
+    expect(hasLiveSubscription(ws(), NOW + 2000)).toBe(false);
+    const fetchMock = vi.fn(async () => Response.json({ checkout_url: 'https://checkout.creem.io/ch_10' }));
+    expect((await startPlanChange(db, ws(), buyer(), 'business', BILLING_ENV, fetchMock as unknown as typeof fetch, NOW + 2 * DAY)).kind).toBe('checkout');
+  });
+
+  it('reports billing_not_configured without an API key', async () => {
+    await expectCode(() => startPlanChange(db, ws(), buyer(), 'pro', ENV, vi.fn() as unknown as typeof fetch, NOW), 'billing_not_configured');
   });
 });
 

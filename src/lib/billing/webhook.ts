@@ -1,7 +1,9 @@
 import type { Db } from '../db';
 import { logAudit } from '../audit';
-import { planForProduct } from './creem';
-import type { WorkspaceRow } from '../types';
+import { createCheckout, planForProduct, upgradeSubscription, type PaidPlan } from './creem';
+import { AppError } from '../errors';
+import { effectivePlan } from '../plans';
+import type { Actor, WorkspaceRow } from '../types';
 
 type Env = Record<string, string | undefined>;
 
@@ -71,6 +73,15 @@ function findWorkspace(db: Db, obj: Record<string, unknown>, subscriptionId: str
   return null;
 }
 
+/**
+ * True while the workspace is backed by a subscription that is still running
+ * (active, or cancelling at period end). Only then does "a different
+ * subscription id" mean "a superseded one".
+ */
+export function hasLiveSubscription(ws: WorkspaceRow, now: number = Date.now()): boolean {
+  return Boolean(ws.billing_subscription_id) && effectivePlan(ws, now) !== 'free' && (ws.plan_status === 'active' || ws.plan_status === 'canceling');
+}
+
 function decide(db: Db, event: CreemEvent, env: Env, now: number): { outcome: BillingOutcome; workspaceId: string | null } {
   const obj = event.object ?? {};
   const isCheckout = obj.object === 'checkout';
@@ -90,10 +101,16 @@ function decide(db: Db, event: CreemEvent, env: Env, now: number): { outcome: Bi
   // Webhooks are retried and may arrive late; never let an older event undo a newer one.
   if (eventAt < ws.billing_event_at) return { outcome: 'ignored_out_of_order', workspaceId: ws.id };
 
+  const otherSubscription = Boolean(ws.billing_subscription_id && subscriptionId && ws.billing_subscription_id !== subscriptionId);
+
   const audit = (detail: string) => logAudit(db, { workspaceId: ws.id, actor: { type: 'system', label: 'Creem' }, action: 'billing.plan_changed', entityType: 'workspace', entityId: ws.id, detail, now });
 
   if (GRANT.has(type)) {
     if (type === 'subscription.update' && status !== 'active' && status !== 'trialing') return { outcome: 'ignored_inactive_status', workspaceId: ws.id };
+    // Only a completed checkout may move a workspace onto a different subscription while its
+    // current one is still live. Otherwise a routine renewal of a superseded subscription
+    // (e.g. the old Pro plan, after switching to Business) would overwrite the newer plan.
+    if (type !== 'checkout.completed' && otherSubscription && hasLiveSubscription(ws, now)) return { outcome: 'ignored_other_subscription', workspaceId: ws.id };
     const plan = planForProduct(productId, env);
     if (!plan) return { outcome: 'ignored_unknown_product', workspaceId: ws.id };
     db.prepare(
@@ -108,9 +125,7 @@ function decide(db: Db, event: CreemEvent, env: Env, now: number): { outcome: Bi
   // Everything below ends or winds down a subscription. Ignore it when it is about a
   // subscription other than the one currently backing this workspace (e.g. the old
   // Pro subscription being cancelled right after an upgrade to Business).
-  if (ws.billing_subscription_id && subscriptionId && ws.billing_subscription_id !== subscriptionId) {
-    return { outcome: 'ignored_other_subscription', workspaceId: ws.id };
-  }
+  if (otherSubscription) return { outcome: 'ignored_other_subscription', workspaceId: ws.id };
 
   if (type === 'subscription.scheduled_cancel') {
     db.prepare(`UPDATE workspaces SET plan_status = 'canceling', billing_event_at = ? WHERE id = ?`).run(eventAt, ws.id);
@@ -151,4 +166,37 @@ export function processBillingEvent(db: Db, event: CreemEvent, env: Env = proces
       return outcome;
     })
     .immediate();
+}
+
+export type PlanChange = { kind: 'checkout'; url: string } | { kind: 'upgraded'; plan: PaidPlan };
+
+const RANK = { free: 0, pro: 1, business: 2 } as const;
+
+/**
+ * Starts a purchase of `plan` for a workspace.
+ *  - No running subscription → a new Creem checkout (the plan is granted later by webhook).
+ *  - Running subscription → that same subscription is upgraded in place, so the
+ *    customer is never billed for two subscriptions at once. Creem's API
+ *    response is authoritative, so the plan is applied immediately.
+ * Downgrades and cancellations go through the customer portal.
+ */
+export async function startPlanChange(
+  db: Db,
+  workspace: WorkspaceRow,
+  actor: Actor & { email: string },
+  plan: PaidPlan,
+  env: Env = process.env,
+  fetchImpl: typeof fetch = fetch,
+  now: number = Date.now(),
+): Promise<PlanChange> {
+  if (!hasLiveSubscription(workspace, now)) {
+    return { kind: 'checkout', url: await createCheckout({ plan, workspaceId: workspace.id, email: actor.email }, env, fetchImpl) };
+  }
+  if (RANK[plan] <= RANK[effectivePlan(workspace, now)]) throw new AppError('invalid_state');
+  await upgradeSubscription({ subscriptionId: workspace.billing_subscription_id!, plan }, env, fetchImpl);
+  db.transaction(() => {
+    db.prepare(`UPDATE workspaces SET plan = ?, plan_status = 'active', plan_expires_at = NULL, billing_event_at = MAX(billing_event_at, ?) WHERE id = ?`).run(plan, now, workspace.id);
+    logAudit(db, { workspaceId: workspace.id, actor, action: 'billing.plan_changed', entityType: 'workspace', entityId: workspace.id, detail: `${workspace.plan} → ${plan} (subscription upgrade)`, now });
+  })();
+  return { kind: 'upgraded', plan };
 }

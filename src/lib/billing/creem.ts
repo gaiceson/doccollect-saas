@@ -90,6 +90,32 @@ export async function createCheckout(
   return url;
 }
 
+/**
+ * Moves an existing subscription to another product (`POST /v1/subscriptions/{id}/upgrade`).
+ * Used for Pro → Business so the customer never ends up with two subscriptions
+ * billing in parallel. Returns the product id Creem reports afterwards.
+ */
+export async function upgradeSubscription(input: { subscriptionId: string; plan: PaidPlan }, env: Env = process.env, fetchImpl: typeof fetch = fetch): Promise<string> {
+  const productId = productForPlan(input.plan, env);
+  if (!billingConfigured(env) || !productId) throw new AppError('billing_not_configured');
+  try {
+    const res = await fetchImpl(`${creemApiBase(env)}/v1/subscriptions/${encodeURIComponent(input.subscriptionId)}/upgrade`, {
+      method: 'POST',
+      headers: { 'x-api-key': env.CREEM_API_KEY!, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ product_id: productId, update_behavior: 'proration-charge-immediately' }),
+      signal: AbortSignal.timeout(15_000),
+    });
+    if (!res.ok) throw new Error(`Creem responded ${res.status}`);
+    const product = ((await res.json()) as { product?: unknown }).product;
+    const reported = typeof product === 'string' ? product : (product as { id?: unknown } | null)?.id;
+    if (reported !== productId) throw new Error('Creem did not confirm the new product');
+    return productId;
+  } catch (e) {
+    console.error('[doccollect:billing] subscription upgrade failed:', e);
+    throw new AppError('billing_failed');
+  }
+}
+
 /** Customer portal link, only when it is a well-formed https URL. */
 export function billingPortalUrl(env: Env = process.env): string | null {
   const raw = env.BILLING_PORTAL_URL?.trim();

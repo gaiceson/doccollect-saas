@@ -158,6 +158,7 @@ export const MIGRATIONS: string[] = [
     subject TEXT NOT NULL,
     body TEXT NOT NULL,
     status TEXT NOT NULL DEFAULT 'logged',
+    attempts INTEGER NOT NULL DEFAULT 0,
     error TEXT,
     created_at INTEGER NOT NULL
   );

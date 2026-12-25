@@ -83,3 +83,8 @@ export async function expectCode(fn: () => unknown, code: ErrorCode): Promise<vo
 export function count(db: Db, table: string, where = '1=1', ...params: unknown[]): number {
   return (db.prepare(`SELECT COUNT(*) AS n FROM ${table} WHERE ${where}`).get(...params) as { n: number }).n;
 }
+
+/** The file currently attached to a document — what a reviewer would have on screen. */
+export function fileOf(db: Db, itemId: string): string {
+  return (db.prepare('SELECT current_file_id AS f FROM request_items WHERE id = ?').get(itemId) as { f: string | null } | undefined)?.f ?? '';
+}

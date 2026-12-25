@@ -5,7 +5,7 @@ import { expiryCsv, listExpiry, sendExpiryReminders, toExpiryFilter } from '@/li
 import { archiveRequest } from '@/lib/services/requests';
 import { approveItem, rejectItem } from '@/lib/services/review';
 import { submitUpload } from '@/lib/services/uploads';
-import { count, itemNamed, makeScenario, makeTenant, PDF, setPlan, testDb, type Scenario } from '../helpers';
+import { count, itemNamed, makeScenario, makeTenant, PDF, setPlan, testDb, type Scenario, fileOf } from '../helpers';
 
 const NOW = Date.UTC(2026, 11, 25, 12);
 const TODAY = '2026-12-25';
@@ -19,7 +19,7 @@ beforeEach(() => {
 function approved(s: Scenario, part: string, expiresOn: string) {
   const id = itemNamed(s.items, part).id;
   submitUpload(db, { token: s.token, itemId: id, filename: 'd.pdf', bytes: PDF, expiresOn, now: Date.UTC(2020, 0, 1) });
-  approveItem(db, s.workspace.id, s.actor, id);
+  approveItem(db, s.workspace.id, s.actor, id, fileOf(db, id));
   return id;
 }
 
@@ -62,7 +62,7 @@ describe('listExpiry', () => {
 
   it('ignores documents that are not approved, and archived requests', async () => {
     const s = await seeded();
-    rejectItem(db, s.workspace, s.actor, itemNamed(s.items, 'Business License').id, 'Outdated');
+    rejectItem(db, s.workspace, s.actor, itemNamed(s.items, 'Business License').id, 'Outdated', fileOf(db, itemNamed(s.items, 'Business License').id));
     expect(listExpiry(db, s.workspace.id, '7', TODAY)).toEqual([]);
     archiveRequest(db, s.workspace.id, s.actor, s.requestId);
     expect(listExpiry(db, s.workspace.id, 'all', TODAY)).toEqual([]);

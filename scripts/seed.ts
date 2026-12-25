@@ -10,6 +10,13 @@ import { createRecipient } from '../src/lib/services/recipients';
 import { createRequest, portalLink } from '../src/lib/services/requests';
 import { listTemplates } from '../src/lib/services/templates';
 
+// Next.js loads .env for the server; plain Node scripts have to do it themselves.
+try {
+  process.loadEnvFile('.env');
+} catch {
+  /* no .env file: rely on the real environment */
+}
+
 async function main() {
   const email = process.env.SEED_EMAIL ?? 'owner@example.com';
   const password = process.env.SEED_PASSWORD ?? '';

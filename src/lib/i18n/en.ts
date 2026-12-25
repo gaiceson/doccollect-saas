@@ -27,6 +27,7 @@ const errors: Record<ErrorCode, string> = {
   expiry_past: 'The expiry date cannot be in the past.',
   reason_required: 'Enter a reason so the recipient knows what to fix.',
   invalid_state: 'This action is not available in the current state.',
+  stale_review: 'The recipient uploaded a new file after you opened this page. Please review the latest file and decide again.',
   billing_not_configured: 'Online payments are not configured yet. Please contact support.',
   billing_failed: 'We could not start the checkout. Please try again in a moment.',
   color_invalid: 'Enter a colour as a 6-digit hex code, e.g. #2563eb.',
@@ -179,6 +180,7 @@ export const en = {
     invited: 'Invitation email sent.',
     uploaded: 'Upload received. Thank you!',
     checkout: 'Thanks! Your plan will update as soon as the payment is confirmed.',
+    upgraded: 'Your plan has been upgraded.',
   },
   dash: {
     title: 'Overview',
@@ -301,6 +303,7 @@ export const en = {
     statuses: { none: 'No subscription', active: 'Active', canceling: 'Cancels at period end', canceled: 'Cancelled', expired: 'Expired', paused: 'Paused' } as Record<string, string>,
     accessUntil: 'Access until',
     upgradeTo: 'Upgrade to',
+    prorationHint: 'Your existing subscription is upgraded in place: the prorated difference is charged to your saved payment method right away.',
     manage: 'Manage subscription',
     manageHint: 'Update your payment method, download invoices or cancel in the customer portal.',
     notConfigured: 'Online payments are not configured on this server yet.',

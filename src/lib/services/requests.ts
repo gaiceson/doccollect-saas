@@ -4,6 +4,7 @@ import { getAppUrl } from '../env';
 import { newId } from '../ids';
 import { logAudit } from '../audit';
 import { limitsFor } from '../plans';
+import { hit } from '../rate-limit';
 import { getSecret, parseRequestToken, signRequestToken, verifyRequestToken } from '../tokens';
 import { optionalText } from '../validate';
 import { queueEmail } from '../email/send';
@@ -159,6 +160,7 @@ export function resendInvite(db: Db, workspace: WorkspaceRow, actor: Actor, requ
   db.transaction(() => {
     const { request, recipient, items } = mustGetRequest(db, workspace.id, requestId);
     if (request.status !== 'active') throw new AppError('invalid_state');
+    if (!hit(db, 'inviteResend', request.id).ok) throw new AppError('rate_limited');
     sendInvite(db, workspace, actor, request, recipient, items.length);
   })();
 }
