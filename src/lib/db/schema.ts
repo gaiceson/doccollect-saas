@@ -158,7 +158,6 @@ export const MIGRATIONS: string[] = [
     subject TEXT NOT NULL,
     body TEXT NOT NULL,
     status TEXT NOT NULL DEFAULT 'logged',
-    attempts INTEGER NOT NULL DEFAULT 0,
     error TEXT,
     created_at INTEGER NOT NULL
   );
@@ -170,5 +169,10 @@ export const MIGRATIONS: string[] = [
     sent_at INTEGER NOT NULL,
     PRIMARY KEY (item_id, kind, expires_on)
   );
+  `,
+  // 2: delivery bookkeeping for the email outbox (retry counter + claim lease).
+  `
+  ALTER TABLE email_outbox ADD COLUMN attempts INTEGER NOT NULL DEFAULT 0;
+  ALTER TABLE email_outbox ADD COLUMN attempted_at INTEGER;
   `,
 ];

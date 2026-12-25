@@ -1,6 +1,8 @@
+import Database from 'better-sqlite3';
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { Db } from '@/lib/db';
 import { migrate, openDb, resolveDbPath } from '@/lib/db';
+import { MIGRATIONS } from '@/lib/db/schema';
 import { listAudit } from '@/lib/audit';
 import { createSession, destroySession, getSessionContext, login, SESSION_TTL_MS, signup } from '@/lib/services/auth';
 import { listTemplates } from '@/lib/services/templates';
@@ -30,6 +32,16 @@ describe('database', () => {
     expect(fresh.pragma('foreign_keys', { simple: true })).toBe(1);
     const tables = (fresh.prepare(`SELECT name FROM sqlite_master WHERE type = 'table'`).all() as { name: string }[]).map((t) => t.name);
     for (const t of ['workspaces', 'users', 'sessions', 'rate_limits', 'billing_events', 'audit_logs']) expect(tables).toContain(t);
+  });
+
+  it('upgrades an existing version-1 database in place, keeping its rows', () => {
+    const old = new Database(':memory:');
+    old.exec(MIGRATIONS[0]!);
+    old.pragma('user_version = 1');
+    old.prepare(`INSERT INTO email_outbox (to_email, template, locale, subject, body, status, created_at) VALUES ('a@example.com', 't', 'en', 's', 'b', 'failed', 1)`).run();
+    migrate(old);
+    expect(old.pragma('user_version', { simple: true })).toBe(MIGRATIONS.length);
+    expect(old.prepare('SELECT to_email, attempts, attempted_at FROM email_outbox').get()).toEqual({ to_email: 'a@example.com', attempts: 0, attempted_at: null });
   });
 });
 

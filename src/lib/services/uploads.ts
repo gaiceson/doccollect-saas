@@ -90,9 +90,9 @@ export function submitUpload(db: Db, input: UploadInput): FileRow {
         .prepare(
           `UPDATE request_items
            SET status = 'uploaded', current_file_id = ?, expires_on = ?, reject_reason = NULL, uploaded_at = ?, reviewed_at = NULL, reviewed_by = NULL
-           WHERE id = ? AND request_id = ? AND status = ? AND expires_on IS ?`,
+           WHERE id = ? AND request_id = ? AND status = ? AND expires_on IS ? AND current_file_id IS ?`,
         )
-        .run(file.id, expiresOn || null, now, item.id, request.id, item.status, item.expires_on);
+        .run(file.id, expiresOn || null, now, item.id, request.id, item.status, item.expires_on, item.current_file_id);
       if (res.changes !== 1) throw new AppError('item_locked');
       if (superseded) db.prepare('DELETE FROM files WHERE id = ? AND workspace_id = ?').run(superseded.id, workspace.id);
       logAudit(db, {

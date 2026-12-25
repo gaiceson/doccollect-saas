@@ -87,6 +87,29 @@ describe('email outbox', () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
+  it('sends each message once when two retry runs overlap', async () => {
+    const ids = [queueEmail(db, MSG, RESEND, asFetch(down())), queueEmail(db, { ...MSG, to: 'second@example.com' }, RESEND, asFetch(down()))];
+    await settled();
+    const fetchMock = ok();
+    const runs = await Promise.all([retryPendingEmails(db, RESEND, asFetch(fetchMock)), retryPendingEmails(db, RESEND, asFetch(fetchMock))]);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(runs[0].sent + runs[1].sent).toBe(2);
+    for (const id of ids) expect(row(id)).toMatchObject({ status: 'sent', attempts: 2 });
+  });
+
+  it('does not let a delivery that outlived its lease overwrite a later result', async () => {
+    let release!: (r: Response) => void;
+    const slow = vi.fn(() => new Promise<Response>((resolve) => (release = resolve)));
+    const id = queueEmail(db, MSG, RESEND, asFetch(slow));
+    // Still in flight: the retry job must not touch it yet.
+    expect(await retryPendingEmails(db, RESEND, asFetch(ok()))).toEqual({ sent: 0, failed: 0 });
+    // Lease expired: the retry job takes over and succeeds.
+    expect(await retryPendingEmails(db, RESEND, asFetch(ok()), Date.now() + 5 * MIN)).toEqual({ sent: 1, failed: 0 });
+    release(new Response('late failure', { status: 503 }));
+    await settled();
+    expect(row(id)).toMatchObject({ status: 'sent', attempts: 2, error: null });
+  });
+
   it('survives a network exception without throwing into the caller', async () => {
     const id = queueEmail(db, MSG, RESEND, asFetch(vi.fn(async () => Promise.reject(new Error('ECONNRESET')))));
     await settled();

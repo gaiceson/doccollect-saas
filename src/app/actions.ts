@@ -205,6 +205,7 @@ export async function startCheckoutAction(form: FormData): Promise<void> {
   });
   if (!res.ok) fail('/dashboard/billing', res.code);
   if (res.value.kind === 'upgraded') done('/dashboard/billing', 'upgraded');
+  if (res.value.kind === 'pending') redirect('/dashboard/billing');
   redirect(res.value.url);
 }
 

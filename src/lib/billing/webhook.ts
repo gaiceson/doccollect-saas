@@ -168,7 +168,8 @@ export function processBillingEvent(db: Db, event: CreemEvent, env: Env = proces
     .immediate();
 }
 
-export type PlanChange = { kind: 'checkout'; url: string } | { kind: 'upgraded'; plan: PaidPlan };
+/** `pending`: Creem accepted the upgrade, but newer webhook state took precedence locally. */
+export type PlanChange = { kind: 'checkout'; url: string } | { kind: 'upgraded'; plan: PaidPlan } | { kind: 'pending' };
 
 const RANK = { free: 0, pro: 1, business: 2 } as const;
 
@@ -194,9 +195,20 @@ export async function startPlanChange(
   }
   if (RANK[plan] <= RANK[effectivePlan(workspace, now)]) throw new AppError('invalid_state');
   await upgradeSubscription({ subscriptionId: workspace.billing_subscription_id!, plan }, env, fetchImpl);
-  db.transaction(() => {
-    db.prepare(`UPDATE workspaces SET plan = ?, plan_status = 'active', plan_expires_at = NULL, billing_event_at = MAX(billing_event_at, ?) WHERE id = ?`).run(plan, now, workspace.id);
-    logAudit(db, { workspaceId: workspace.id, actor, action: 'billing.plan_changed', entityType: 'workspace', entityId: workspace.id, detail: `${workspace.plan} → ${plan} (subscription upgrade)`, now });
+  // A webhook may have been applied while we were waiting on Creem. Apply the upgrade only to
+  // the exact billing state we started from; otherwise the webhook's (newer) state stands and
+  // Creem's own `subscription.update` for this upgrade reconciles the plan.
+  const current = db.transaction((): WorkspaceRow => {
+    const res = db
+      .prepare(
+        `UPDATE workspaces SET plan = ?, plan_status = 'active', plan_expires_at = NULL, billing_event_at = MAX(billing_event_at, ?)
+         WHERE id = ? AND billing_subscription_id = ? AND billing_event_at = ?`,
+      )
+      .run(plan, now, workspace.id, workspace.billing_subscription_id, workspace.billing_event_at);
+    if (res.changes === 1) {
+      logAudit(db, { workspaceId: workspace.id, actor, action: 'billing.plan_changed', entityType: 'workspace', entityId: workspace.id, detail: `${workspace.plan} → ${plan} (subscription upgrade)`, now });
+    }
+    return db.prepare('SELECT * FROM workspaces WHERE id = ?').get(workspace.id) as WorkspaceRow;
   })();
-  return { kind: 'upgraded', plan };
+  return effectivePlan(current, now) === plan ? { kind: 'upgraded', plan } : { kind: 'pending' };
 }

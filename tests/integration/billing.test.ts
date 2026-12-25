@@ -252,6 +252,30 @@ describe('startPlanChange (checkout vs. in-place upgrade)', () => {
     expect(ws()).toMatchObject({ plan: 'pro', billing_subscription_id: 'sub_1' });
   });
 
+  it('never overwrites a webhook that was applied while the upgrade call was in flight', async () => {
+    const upgraded = () => Response.json({ id: 'sub_1', object: 'subscription', status: 'active', product: { id: 'prod_biz' } });
+
+    // The subscription is revoked while we wait on Creem: the revocation stands.
+    run(checkout('prod_pro'));
+    const revokedMeanwhile = vi.fn(async () => {
+      run(subscription('subscription.expired', { status: 'expired', at: NOW + 6000 }), NOW + 6000);
+      return upgraded();
+    });
+    expect(await startPlanChange(db, ws(), buyer(), 'business', BILLING_ENV, revokedMeanwhile as unknown as typeof fetch, NOW + 5000)).toEqual({ kind: 'pending' });
+    expect(ws()).toMatchObject({ plan: 'free', plan_status: 'expired' });
+    expect(listAudit(db, t.workspace.id).some((a) => a.detail?.includes('subscription upgrade'))).toBe(false);
+
+    // Creem's own confirmation arrives first: already applied, reported as success, audited once.
+    run(checkout('prod_pro', { created_at: NOW + 7000 }), NOW + 7000);
+    const confirmedMeanwhile = vi.fn(async () => {
+      run(subscription('subscription.update', { product: 'prod_biz', at: NOW + 9000 }), NOW + 9000);
+      return upgraded();
+    });
+    expect(await startPlanChange(db, ws(), buyer(), 'business', BILLING_ENV, confirmedMeanwhile as unknown as typeof fetch, NOW + 8000)).toEqual({ kind: 'upgraded', plan: 'business' });
+    expect(ws()).toMatchObject({ plan: 'business', plan_status: 'active', billing_event_at: NOW + 9000 });
+    expect(listAudit(db, t.workspace.id).filter((a) => a.detail?.startsWith('pro → business')).length).toBe(1);
+  });
+
   it('refuses a same-tier or lower-tier "upgrade" without calling Creem', async () => {
     run(checkout('prod_biz'));
     const fetchMock = vi.fn();

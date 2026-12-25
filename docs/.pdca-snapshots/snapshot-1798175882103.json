@@ -1,0 +1,445 @@
+{
+  "timestamp": "2026-12-25T05:18:02.099Z",
+  "reason": "compaction",
+  "status": {
+    "version": "2.0",
+    "lastUpdated": "2026-12-25T05:15:09.024Z",
+    "activeFeatures": [
+      "i18n",
+      "0.DocCollect",
+      "requests",
+      "[id]",
+      "expiry",
+      "audit",
+      "billing",
+      "settings",
+      "[token]",
+      "scripts",
+      "tests",
+      "unit",
+      "integration",
+      "e2e",
+      "email"
+    ],
+    "primaryFeature": "i18n",
+    "features": {
+      "i18n": {
+        "phase": "do",
+        "phaseNumber": 3,
+        "matchRate": null,
+        "iterationCount": 0,
+        "requirements": [],
+        "documents": {},
+        "timestamps": {
+          "started": "2026-12-25T04:41:52.188Z",
+          "lastUpdated": "2026-12-25T04:44:03.844Z"
+        },
+        "lastFile": "D:\\ai_project\\Program\\0.DocCollect\\src\\lib\\i18n\\legal.ts"
+      },
+      "0.DocCollect": {
+        "phase": "do",
+        "phaseNumber": 3,
+        "matchRate": null,
+        "iterationCount": 0,
+        "requirements": [],
+        "documents": {},
+        "timestamps": {
+          "started": "2026-12-25T04:46:05.583Z",
+          "lastUpdated": "2026-12-25T05:12:40.584Z"
+        },
+        "lastFile": "D:\\ai_project\\Program\\0.DocCollect\\src\\lib\\services\\review.ts"
+      },
+      "requests": {
+        "phase": "do",
+        "phaseNumber": 3,
+        "matchRate": null,
+        "iterationCount": 0,
+        "requirements": [],
+        "documents": {},
+        "timestamps": {
+          "started": "2026-12-25T04:50:49.477Z",
+          "lastUpdated": "2026-12-25T04:50:49.477Z"
+        },
+        "lastFile": "D:\\ai_project\\Program\\0.DocCollect\\src\\app\\dashboard\\requests\\page.tsx"
+      },
+      "[id]": {
+        "phase": "do",
+        "phaseNumber": 3,
+        "matchRate": null,
+        "iterationCount": 0,
+        "requirements": [],
+        "documents": {},
+        "timestamps": {
+          "started": "2026-12-25T04:52:00.472Z",
+          "lastUpdated": "2026-12-25T04:52:00.472Z"
+        },
+        "lastFile": "D:\\ai_project\\Program\\0.DocCollect\\src\\app\\dashboard\\requests\\[id]\\page.tsx"
+      },
+      "expiry": {
+        "phase": "do",
+        "phaseNumber": 3,
+        "matchRate": null,
+        "iterationCount": 0,
+        "requirements": [],
+        "documents": {},
+        "timestamps": {
+          "started": "2026-12-25T04:52:01.440Z",
+          "lastUpdated": "2026-12-25T04:52:01.440Z"
+        },
+        "lastFile": "D:\\ai_project\\Program\\0.DocCollect\\src\\app\\dashboard\\expiry\\page.tsx"
+      },
+      "audit": {
+        "phase": "do",
+        "phaseNumber": 3,
+        "matchRate": null,
+        "iterationCount": 0,
+        "requirements": [],
+        "documents": {},
+        "timestamps": {
+          "started": "2026-12-25T04:52:02.393Z",
+          "lastUpdated": "2026-12-25T04:52:02.393Z"
+        },
+        "lastFile": "D:\\ai_project\\Program\\0.DocCollect\\src\\app\\dashboard\\audit\\page.tsx"
+      },
+      "billing": {
+        "phase": "do",
+        "phaseNumber": 3,
+        "matchRate": null,
+        "iterationCount": 0,
+        "requirements": [],
+        "documents": {},
+        "timestamps": {
+          "started": "2026-12-25T04:52:03.435Z",
+          "lastUpdated": "2026-12-25T04:52:03.435Z"
+        },
+        "lastFile": "D:\\ai_project\\Program\\0.DocCollect\\src\\app\\dashboard\\billing\\page.tsx"
+      },
+      "settings": {
+        "phase": "do",
+        "phaseNumber": 3,
+        "matchRate": null,
+        "iterationCount": 0,
+        "requirements": [],
+        "documents": {},
+        "timestamps": {
+          "started": "2026-12-25T04:52:04.537Z",
+          "lastUpdated": "2026-12-25T04:52:04.537Z"
+        },
+        "lastFile": "D:\\ai_project\\Program\\0.DocCollect\\src\\app\\dashboard\\settings\\page.tsx"
+      },
+      "[token]": {
+        "phase": "do",
+        "phaseNumber": 3,
+        "matchRate": null,
+        "iterationCount": 0,
+        "requirements": [],
+        "documents": {},
+        "timestamps": {
+          "started": "2026-12-25T04:52:05.458Z",
+          "lastUpdated": "2026-12-25T04:52:06.408Z"
+        },
+        "lastFile": "D:\\ai_project\\Program\\0.DocCollect\\src\\app\\r\\[token]\\not-found.tsx"
+      },
+      "scripts": {
+        "phase": "do",
+        "phaseNumber": 3,
+        "matchRate": null,
+        "iterationCount": 0,
+        "requirements": [],
+        "documents": {},
+        "timestamps": {
+          "started": "2026-12-25T04:52:07.369Z",
+          "lastUpdated": "2026-12-25T04:52:08.316Z"
+        },
+        "lastFile": "D:\\ai_project\\Program\\0.DocCollect\\scripts\\seed.ts"
+      },
+      "tests": {
+        "phase": "do",
+        "phaseNumber": 3,
+        "matchRate": null,
+        "iterationCount": 0,
+        "requirements": [],
+        "documents": {},
+        "timestamps": {
+          "started": "2026-12-25T04:55:46.332Z",
+          "lastUpdated": "2026-12-25T04:57:14.864Z"
+        },
+        "lastFile": "D:\\ai_project\\Program\\0.DocCollect\\tests\\helpers.ts"
+      },
+      "unit": {
+        "phase": "do",
+        "phaseNumber": 3,
+        "matchRate": null,
+        "iterationCount": 0,
+        "requirements": [],
+        "documents": {},
+        "timestamps": {
+          "started": "2026-12-25T04:57:15.722Z",
+          "lastUpdated": "2026-12-25T04:58:59.775Z"
+        },
+        "lastFile": "D:\\ai_project\\Program\\0.DocCollect\\tests\\unit\\creem.test.ts"
+      },
+      "integration": {
+        "phase": "do",
+        "phaseNumber": 3,
+        "matchRate": null,
+        "iterationCount": 0,
+        "requirements": [],
+        "documents": {},
+        "timestamps": {
+          "started": "2026-12-25T04:59:00.957Z",
+          "lastUpdated": "2026-12-25T05:15:09.024Z"
+        },
+        "lastFile": "D:\\ai_project\\Program\\0.DocCollect\\tests\\integration\\email.test.ts"
+      },
+      "e2e": {
+        "phase": "do",
+        "phaseNumber": 3,
+        "matchRate": null,
+        "iterationCount": 0,
+        "requirements": [],
+        "documents": {},
+        "timestamps": {
+          "started": "2026-12-25T05:03:19.417Z",
+          "lastUpdated": "2026-12-25T05:03:19.417Z"
+        },
+        "lastFile": "D:\\ai_project\\Program\\0.DocCollect\\e2e\\app.spec.ts"
+      },
+      "email": {
+        "phase": "do",
+        "phaseNumber": 3,
+        "matchRate": null,
+        "iterationCount": 0,
+        "requirements": [],
+        "documents": {},
+        "timestamps": {
+          "started": "2026-12-25T05:12:55.213Z",
+          "lastUpdated": "2026-12-25T05:12:55.213Z"
+        },
+        "lastFile": "D:\\ai_project\\Program\\0.DocCollect\\src\\lib\\email\\send.ts"
+      }
+    },
+    "pipeline": {
+      "currentPhase": 1,
+      "level": "Dynamic",
+      "phaseHistory": []
+    },
+    "session": {
+      "startedAt": "2026-12-25T04:25:29.211Z",
+      "onboardingCompleted": false,
+      "lastActivity": "2026-12-25T05:15:09.024Z"
+    },
+    "history": [
+      {
+        "timestamp": "2026-12-25T04:41:52.188Z",
+        "feature": "i18n",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-12-25T04:42:46.058Z",
+        "feature": "i18n",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-12-25T04:44:03.844Z",
+        "feature": "i18n",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-12-25T04:46:05.583Z",
+        "feature": "0.DocCollect",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-12-25T04:50:49.477Z",
+        "feature": "requests",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-12-25T04:52:00.472Z",
+        "feature": "[id]",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-12-25T04:52:01.441Z",
+        "feature": "expiry",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-12-25T04:52:02.393Z",
+        "feature": "audit",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-12-25T04:52:03.435Z",
+        "feature": "billing",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-12-25T04:52:04.537Z",
+        "feature": "settings",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-12-25T04:52:05.459Z",
+        "feature": "[token]",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-12-25T04:52:06.408Z",
+        "feature": "[token]",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-12-25T04:52:07.369Z",
+        "feature": "scripts",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-12-25T04:52:08.316Z",
+        "feature": "scripts",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-12-25T04:55:46.332Z",
+        "feature": "tests",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-12-25T04:57:14.864Z",
+        "feature": "tests",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-12-25T04:57:15.722Z",
+        "feature": "unit",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-12-25T04:57:16.781Z",
+        "feature": "unit",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-12-25T04:57:17.687Z",
+        "feature": "unit",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-12-25T04:57:45.160Z",
+        "feature": "unit",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-12-25T04:58:59.775Z",
+        "feature": "unit",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-12-25T04:59:00.957Z",
+        "feature": "integration",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-12-25T04:59:02.157Z",
+        "feature": "integration",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-12-25T04:59:36.370Z",
+        "feature": "integration",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-12-25T05:01:24.156Z",
+        "feature": "integration",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-12-25T05:01:25.405Z",
+        "feature": "integration",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-12-25T05:01:26.583Z",
+        "feature": "integration",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-12-25T05:03:19.417Z",
+        "feature": "e2e",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-12-25T05:12:40.584Z",
+        "feature": "0.DocCollect",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-12-25T05:12:55.213Z",
+        "feature": "email",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-12-25T05:14:22.035Z",
+        "feature": "integration",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-12-25T05:15:06.237Z",
+        "feature": "integration",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-12-25T05:15:07.147Z",
+        "feature": "integration",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-12-25T05:15:07.987Z",
+        "feature": "integration",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-12-25T05:15:09.024Z",
+        "feature": "integration",
+        "phase": "do",
+        "action": "updated"
+      }
+    ]
+  }
+}
