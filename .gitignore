@@ -1,0 +1,15 @@
+node_modules/
+.next/
+out/
+next-env.d.ts
+*.tsbuildinfo
+.data/
+.env
+.env.*
+!.env.example
+playwright-report/
+test-results/
+coverage/
+docs/.pdca-status.json
+docs/.bkit-memory.json
+.claude/
