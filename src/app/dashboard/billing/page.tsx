@@ -5,7 +5,8 @@ import { requireAuth } from '@/lib/auth/current';
 import { billingConfigured, billingPortalUrl } from '@/lib/billing/creem';
 import { hasLiveSubscription } from '@/lib/billing/webhook';
 import { getI18n } from '@/lib/i18n/server';
-import { effectivePlan } from '@/lib/plans';
+import { effectivePlan, isPaidPlan, PLAN_PRICES_USD } from '@/lib/plans';
+import { startCheckoutAction } from '@/app/actions';
 
 export default async function BillingPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const { workspace } = await requireAuth();
@@ -16,6 +17,10 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
   const portal = billingPortalUrl();
   // A cancelled plan whose paid period has run out is, in effect, expired.
   const status = plan === 'free' && workspace.plan !== 'free' ? 'expired' : workspace.plan_status;
+  const params = await searchParams;
+  // Arriving from the landing page's "Choose Pro/Business" via sign-up or sign-in.
+  const RANK = { free: 0, pro: 1, business: 2 } as const;
+  const picked = isPaidPlan(params.plan) && RANK[params.plan] > RANK[plan] ? params.plan : null;
 
   return (
     <div className="stack">
@@ -23,7 +28,21 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
         <h1>{t.title}</h1>
         <p className="muted">{t.subtitle}</p>
       </header>
-      <Flash d={d} params={await searchParams} />
+      <Flash d={d} params={params} />
+
+      {picked && (
+        <section className="card plan-pick" data-testid="plan-pick">
+          <h2>{t.pickedTitle.replace('{plan}', d.pricing[picked].name)}</h2>
+          <p className="muted">{t.pickedBody.replace('{plan}', d.pricing[picked].name)}</p>
+          <form action={startCheckoutAction}>
+            <input type="hidden" name="plan" value={picked} />
+            <button className="btn" disabled={!configured}>
+              {t.upgradeTo} {d.pricing[picked].name} · ${PLAN_PRICES_USD[picked]}
+              {d.pricing.perMonth}
+            </button>
+          </form>
+        </section>
+      )}
 
       <section className="card">
         <p style={{ margin: 0 }}>
@@ -33,7 +52,7 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
       </section>
 
       {!configured && <p className="notice">{t.notConfigured}</p>}
-      <PricingCards d={d} current={plan} canCheckout={configured} inPlaceUpgrade={hasLiveSubscription(workspace)} />
+      <PricingCards d={d} current={plan} canCheckout={configured} inPlaceUpgrade={hasLiveSubscription(workspace)} selected={picked} />
 
       {portal && (
         <section className="card">

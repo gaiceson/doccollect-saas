@@ -32,15 +32,15 @@ export default async function RecipientsPage({ searchParams }: { searchParams: P
         <form action={createRecipientAction} className="form-grid">
           <div>
             <label htmlFor="companyName">{t.company}</label>
-            <input id="companyName" name="companyName" type="text" required maxLength={120} />
+            <input id="companyName" name="companyName" type="text" required maxLength={120} placeholder={t.companyPh} />
           </div>
           <div>
             <label htmlFor="contactName">{t.contact}</label>
-            <input id="contactName" name="contactName" type="text" required maxLength={120} />
+            <input id="contactName" name="contactName" type="text" required maxLength={120} placeholder={t.contactPh} />
           </div>
           <div>
             <label htmlFor="email">{t.email}</label>
-            <input id="email" name="email" type="email" required maxLength={254} />
+            <input id="email" name="email" type="email" required maxLength={254} placeholder={t.emailPh} />
           </div>
           <div>
             <label htmlFor="locale">{t.locale}</label>

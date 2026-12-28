@@ -35,30 +35,39 @@ export async function signup(db: Db, input: SignupInput, opts: { force?: boolean
   if (db.prepare('SELECT 1 FROM users WHERE email = ?').get(email)) throw new AppError('email_taken');
 
   const passwordHash = await hashPassword(password);
-  const now = Date.now();
-  const userId = newId();
-  const workspaceId = newId();
   try {
-    db.transaction(() => {
-      db.prepare('INSERT INTO workspaces (id, name, created_at) VALUES (?, ?, ?)').run(workspaceId, workspaceName, now);
-      db.prepare('INSERT INTO users (id, workspace_id, email, name, password_hash, role, locale, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)').run(
-        userId,
-        workspaceId,
-        email,
-        name,
-        passwordHash,
-        'owner',
-        input.locale,
-        now,
-      );
-      seedDefaultTemplates(db, workspaceId, input.locale, now);
-      logAudit(db, { workspaceId, actor: { type: 'user', label: email, userId }, action: 'workspace.created', entityType: 'workspace', entityId: workspaceId, detail: workspaceName, now });
-    })();
+    return db.transaction(() => insertAccount(db, { email, name, workspaceName, passwordHash, locale: input.locale }))();
   } catch (e) {
     // Lost a race with a concurrent signup for the same address.
     if (e instanceof Error && /UNIQUE constraint failed: users\.email/.test(e.message)) throw new AppError('email_taken');
     throw e;
   }
+}
+
+/**
+ * Inserts an owner with their own workspace and starter templates. Must run inside a
+ * transaction; the caller has validated the fields and decides how the account signs in.
+ */
+export function insertAccount(
+  db: Db,
+  a: { email: string; name: string; workspaceName: string; passwordHash: string; locale: Locale },
+  now: number = Date.now(),
+): { userId: string; workspaceId: string } {
+  const userId = newId();
+  const workspaceId = newId();
+  db.prepare('INSERT INTO workspaces (id, name, created_at) VALUES (?, ?, ?)').run(workspaceId, a.workspaceName, now);
+  db.prepare('INSERT INTO users (id, workspace_id, email, name, password_hash, role, locale, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)').run(
+    userId,
+    workspaceId,
+    a.email,
+    a.name,
+    a.passwordHash,
+    'owner',
+    a.locale,
+    now,
+  );
+  seedDefaultTemplates(db, workspaceId, a.locale, now);
+  logAudit(db, { workspaceId, actor: { type: 'user', label: a.email, userId }, action: 'workspace.created', entityType: 'workspace', entityId: workspaceId, detail: a.workspaceName, now });
   return { userId, workspaceId };
 }
 

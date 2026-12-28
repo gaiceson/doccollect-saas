@@ -19,7 +19,13 @@ import { MAX_LOGO_BYTES, renameWorkspace, updateBranding } from '@/lib/services/
 import { startPlanChange } from '@/lib/billing/webhook';
 import { cookies } from 'next/headers';
 
-type FlashKey = 'saved' | 'created' | 'deleted' | 'approved' | 'rejected' | 'archived' | 'regenerated' | 'invited' | 'upgraded';
+/** `?plan=` suffix that carries a paid plan chosen on the landing page through sign-in. */
+function planQuery(form: FormData): string {
+  const plan = field(form, 'plan');
+  return isPaidPlan(plan) ? `?plan=${plan}` : '';
+}
+
+type FlashKey = 'saved' | 'created' | 'deleted' | 'approved' | 'rejected' | 'archived' | 'regenerated' | 'invited' | 'upgraded' | 'linked';
 
 function withParam(path: string, key: 'ok' | 'error', value: string): string {
   const [base, hash] = path.split('#');
@@ -46,14 +52,15 @@ function backPath(form: FormData, fallback: string): string {
 
 export async function signupAction(form: FormData): Promise<void> {
   const db = getDb();
-  if (!hit(db, 'signupIp', await requestIp()).ok) fail('/signup', 'rate_limited');
+  const plan = planQuery(form);
+  if (!hit(db, 'signupIp', await requestIp()).ok) fail(`/signup${plan}`, 'rate_limited');
   const locale = await getLocale();
   const res = await attempt(() =>
     signup(db, { email: field(form, 'email'), password: field(form, 'password'), name: field(form, 'name'), workspaceName: field(form, 'workspaceName'), locale }),
   );
-  if (!res.ok) fail('/signup', res.code);
+  if (!res.ok) fail(`/signup${plan}`, res.code);
   await setSessionCookie(createSession(db, res.value.userId).token);
-  redirect('/dashboard');
+  redirect(plan ? `/dashboard/billing${plan}` : '/dashboard');
 }
 
 export async function loginAction(form: FormData): Promise<void> {
@@ -62,11 +69,12 @@ export async function loginAction(form: FormData): Promise<void> {
   // Both limits are always charged, so neither one IP nor one mailbox can be brute-forced.
   const byIp = hit(db, 'loginIp', await requestIp());
   const byEmail = hit(db, 'loginEmail', email);
-  if (!byIp.ok || !byEmail.ok) fail('/login', 'rate_limited');
+  const plan = planQuery(form);
+  if (!byIp.ok || !byEmail.ok) fail(`/login${plan}`, 'rate_limited');
   const res = await attempt(() => login(db, email, field(form, 'password')));
-  if (!res.ok) fail('/login', res.code);
+  if (!res.ok) fail(`/login${plan}`, res.code);
   await setSessionCookie(createSession(db, res.value.id).token);
-  redirect('/dashboard');
+  redirect(plan ? `/dashboard/billing${plan}` : '/dashboard');
 }
 
 export async function logoutAction(): Promise<void> {

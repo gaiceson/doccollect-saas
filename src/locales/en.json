@@ -29,6 +29,9 @@
     "billing_failed": "We could not start the checkout. Please try again in a moment.",
     "color_invalid": "Enter a colour as a 6-digit hex code, e.g. #2563eb.",
     "logo_invalid": "The logo must be a PNG or JPG no larger than 1 MB.",
+    "oauth_failed": "Sign-in with the selected provider did not complete. Please try again or use your email and password.",
+    "oauth_state": "The sign-in session expired or did not start in this browser. Please try again.",
+    "oauth_email": "The provider did not share a verified email address for your account. Verify your email there, or sign up with your email instead.",
     "unknown": "Something went wrong. Please try again."
   },
   "status": {
@@ -53,7 +56,8 @@
     "document.uploaded": "Document uploaded",
     "document.approved": "Document approved",
     "document.rejected": "Document rejected",
-    "billing.plan_changed": "Plan changed"
+    "billing.plan_changed": "Plan changed",
+    "account.social_linked": "Social login connected"
   },
   "common": {
     "appName": "DocCollect",
@@ -213,7 +217,18 @@
     "haveAccount": "Already have an account?",
     "signupClosed": "New sign-ups are currently closed. Contact us if you need access.",
     "agree": "By creating an account you agree to our",
-    "and": "and"
+    "and": "and",
+    "continueWith": "Continue with {provider}",
+    "kakaoName": "Kakao",
+    "orEmail": "or use your email",
+    "defaultWorkspace": "{name}'s workspace",
+    "ph": {
+      "name": "Jane Doe",
+      "workspaceName": "Acme Inc.",
+      "email": "name@company.com",
+      "password": "At least 8 characters",
+      "loginPassword": "Enter your password"
+    }
   },
   "flash": {
     "saved": "Saved.",
@@ -226,7 +241,8 @@
     "invited": "Invitation email sent.",
     "uploaded": "Upload received. Thank you!",
     "checkout": "Thanks! Your plan will update as soon as the payment is confirmed.",
-    "upgraded": "Your plan has been upgraded."
+    "upgraded": "Your plan has been upgraded.",
+    "linked": "Your account is now connected to your social login. For your security the previous password was turned off — use the social sign-in button from now on."
   },
   "dash": {
     "title": "Overview",
@@ -299,7 +315,10 @@
     "create": "Add recipient",
     "empty": "No recipients yet.",
     "requests": "Requests",
-    "usage": "recipients used"
+    "usage": "recipients used",
+    "companyPh": "Borealis Freight Ltd.",
+    "contactPh": "Jordan Lee",
+    "emailPh": "jordan@vendor.com"
   },
   "templates": {
     "title": "Templates",
@@ -316,7 +335,10 @@
     "noItems": "No documents in this template yet.",
     "edit": "Edit",
     "deleteTemplate": "Delete template",
-    "expiryTag": "Expiry date"
+    "expiryTag": "Expiry date",
+    "namePh": "Vendor Onboarding",
+    "descriptionPh": "Documents required from new suppliers",
+    "itemNamePh": "Business License"
   },
   "expiry": {
     "title": "Expiry tracker",
@@ -368,7 +390,9 @@
     "manage": "Manage subscription",
     "manageHint": "Update your payment method, download invoices or cancel in the customer portal.",
     "notConfigured": "Online payments are not configured on this server yet.",
-    "legal": "By subscribing you agree to our"
+    "legal": "By subscribing you agree to our",
+    "pickedTitle": "You chose the {plan} plan",
+    "pickedBody": "Your workspace is ready. Complete the payment below to activate {plan}."
   },
   "settings": {
     "title": "Settings",

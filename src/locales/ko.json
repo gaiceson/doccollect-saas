@@ -29,6 +29,9 @@
     "billing_failed": "결제 페이지를 열 수 없습니다. 잠시 후 다시 시도해 주세요.",
     "color_invalid": "색상은 6자리 HEX 코드로 입력해 주세요. 예: #2563eb",
     "logo_invalid": "로고는 1MB 이하의 PNG 또는 JPG 파일이어야 합니다.",
+    "oauth_failed": "선택한 소셜 로그인을 완료하지 못했습니다. 다시 시도하거나 이메일과 비밀번호로 로그인해 주세요.",
+    "oauth_state": "로그인 세션이 만료되었거나 이 브라우저에서 시작되지 않았습니다. 다시 시도해 주세요.",
+    "oauth_email": "해당 계정의 인증된 이메일 주소를 받지 못했습니다. 그 서비스에서 이메일을 인증하거나, 이메일로 직접 가입해 주세요.",
     "unknown": "문제가 발생했습니다. 다시 시도해 주세요."
   },
   "status": {
@@ -53,7 +56,8 @@
     "document.uploaded": "서류 업로드",
     "document.approved": "서류 승인",
     "document.rejected": "서류 반려",
-    "billing.plan_changed": "요금제 변경"
+    "billing.plan_changed": "요금제 변경",
+    "account.social_linked": "소셜 로그인 연결"
   },
   "common": {
     "appName": "DocCollect",
@@ -213,7 +217,18 @@
     "haveAccount": "이미 계정이 있으신가요?",
     "signupClosed": "현재 신규 가입이 중단되어 있습니다. 이용이 필요하시면 문의해 주세요.",
     "agree": "계정을 만들면 다음에 동의하는 것으로 간주됩니다:",
-    "and": "및"
+    "and": "및",
+    "continueWith": "{provider}로 계속하기",
+    "kakaoName": "카카오",
+    "orEmail": "또는 이메일로 계속하기",
+    "defaultWorkspace": "{name}님의 워크스페이스",
+    "ph": {
+      "name": "홍길동",
+      "workspaceName": "(주)오토덱",
+      "email": "name@company.com",
+      "password": "8자 이상 입력",
+      "loginPassword": "비밀번호 입력"
+    }
   },
   "flash": {
     "saved": "저장되었습니다.",
@@ -226,7 +241,8 @@
     "invited": "안내 이메일을 발송했습니다.",
     "uploaded": "업로드가 완료되었습니다. 감사합니다!",
     "checkout": "감사합니다! 결제가 확인되는 즉시 요금제가 변경됩니다.",
-    "upgraded": "요금제가 업그레이드되었습니다."
+    "upgraded": "요금제가 업그레이드되었습니다.",
+    "linked": "계정이 소셜 로그인과 연결되었습니다. 보안을 위해 기존 비밀번호는 사용이 중지되었으니, 앞으로는 소셜 로그인 버튼으로 로그인해 주세요."
   },
   "dash": {
     "title": "개요",
@@ -299,7 +315,10 @@
     "create": "거래처 등록",
     "empty": "등록된 거래처가 없습니다.",
     "requests": "요청 수",
-    "usage": "거래처 사용 중"
+    "usage": "거래처 사용 중",
+    "companyPh": "(주)보레알리스물류",
+    "contactPh": "김담당",
+    "emailPh": "contact@vendor.co.kr"
   },
   "templates": {
     "title": "템플릿",
@@ -316,7 +335,10 @@
     "noItems": "이 템플릿에는 아직 서류 항목이 없습니다.",
     "edit": "편집",
     "deleteTemplate": "템플릿 삭제",
-    "expiryTag": "만료일"
+    "expiryTag": "만료일",
+    "namePh": "거래처 온보딩",
+    "descriptionPh": "신규 거래처에 요청하는 서류",
+    "itemNamePh": "사업자등록증"
   },
   "expiry": {
     "title": "만료 추적",
@@ -368,7 +390,9 @@
     "manage": "구독 관리",
     "manageHint": "고객 포털에서 결제 수단 변경, 영수증 다운로드, 구독 해지를 할 수 있습니다.",
     "notConfigured": "이 서버에는 아직 온라인 결제가 설정되지 않았습니다.",
-    "legal": "구독 시 다음에 동의하는 것으로 간주됩니다:"
+    "legal": "구독 시 다음에 동의하는 것으로 간주됩니다:",
+    "pickedTitle": "{plan} 요금제를 선택하셨습니다",
+    "pickedBody": "워크스페이스가 준비되었습니다. 아래에서 결제를 완료하면 {plan} 요금제가 활성화됩니다."
   },
   "settings": {
     "title": "설정",

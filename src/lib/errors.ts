@@ -28,6 +28,9 @@ export const ERROR_CODES = [
   'billing_failed',
   'color_invalid',
   'logo_invalid',
+  'oauth_failed',
+  'oauth_state',
+  'oauth_email',
   'unknown',
 ] as const;
 

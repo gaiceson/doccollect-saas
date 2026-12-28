@@ -23,7 +23,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
         <form action={renameWorkspaceAction} className="form-grid">
           <div>
             <label htmlFor="wsname">{t.workspaceName}</label>
-            <input id="wsname" name="name" type="text" required maxLength={100} defaultValue={workspace.name} />
+            <input id="wsname" name="name" type="text" required maxLength={100} placeholder={d.auth.ph.workspaceName} defaultValue={workspace.name} />
           </div>
           <div>
             <button className="btn">{d.common.save}</button>

@@ -29,6 +29,9 @@
     "billing_failed": "決済ページを開けませんでした。しばらくしてからもう一度お試しください。",
     "color_invalid": "色は6桁の HEX コードで入力してください。例: #2563eb",
     "logo_invalid": "ロゴは 1MB 以下の PNG または JPG ファイルにしてください。",
+    "oauth_failed": "選択したソーシャルログインを完了できませんでした。もう一度お試しいただくか、メールアドレスとパスワードでログインしてください。",
+    "oauth_state": "ログインセッションの有効期限が切れたか、このブラウザで開始されていません。もう一度お試しください。",
+    "oauth_email": "このアカウントの確認済みメールアドレスを取得できませんでした。連携先でメールアドレスを確認するか、メールアドレスで登録してください。",
     "unknown": "問題が発生しました。もう一度お試しください。"
   },
   "status": {
@@ -53,7 +56,8 @@
     "document.uploaded": "書類をアップロード",
     "document.approved": "書類を承認",
     "document.rejected": "書類を差し戻し",
-    "billing.plan_changed": "プランを変更"
+    "billing.plan_changed": "プランを変更",
+    "account.social_linked": "ソーシャルログインを連携"
   },
   "common": {
     "appName": "DocCollect",
@@ -213,7 +217,18 @@
     "haveAccount": "既にアカウントをお持ちですか？",
     "signupClosed": "現在、新規登録を停止しています。ご利用を希望される場合はお問い合わせください。",
     "agree": "アカウントを作成すると、次の内容に同意したものとみなされます:",
-    "and": "および"
+    "and": "および",
+    "continueWith": "{provider}で続ける",
+    "kakaoName": "カカオ",
+    "orEmail": "またはメールアドレスで続ける",
+    "defaultWorkspace": "{name}のワークスペース",
+    "ph": {
+      "name": "山田 太郎",
+      "workspaceName": "株式会社オートデック",
+      "email": "name@company.com",
+      "password": "8文字以上で入力",
+      "loginPassword": "パスワードを入力"
+    }
   },
   "flash": {
     "saved": "保存しました。",
@@ -226,7 +241,8 @@
     "invited": "案内メールを送信しました。",
     "uploaded": "アップロードを受け付けました。ありがとうございます。",
     "checkout": "ありがとうございます。お支払いが確認され次第、プランが更新されます。",
-    "upgraded": "プランをアップグレードしました。"
+    "upgraded": "プランをアップグレードしました。",
+    "linked": "アカウントをソーシャルログインと連携しました。安全のため、以前のパスワードは無効になりました。今後はソーシャルログインのボタンからログインしてください。"
   },
   "dash": {
     "title": "概要",
@@ -299,7 +315,10 @@
     "create": "取引先を登録",
     "empty": "取引先はまだ登録されていません。",
     "requests": "リクエスト数",
-    "usage": "取引先を使用中"
+    "usage": "取引先を使用中",
+    "companyPh": "ボレアリス物流株式会社",
+    "contactPh": "佐藤 健",
+    "emailPh": "contact@vendor.co.jp"
   },
   "templates": {
     "title": "テンプレート",
@@ -316,7 +335,10 @@
     "noItems": "このテンプレートにはまだ書類がありません。",
     "edit": "編集",
     "deleteTemplate": "テンプレートを削除",
-    "expiryTag": "有効期限"
+    "expiryTag": "有効期限",
+    "namePh": "取引先オンボーディング",
+    "descriptionPh": "新規取引先に依頼する書類",
+    "itemNamePh": "営業許可証"
   },
   "expiry": {
     "title": "期限管理",
@@ -368,7 +390,9 @@
     "manage": "サブスクリプションを管理",
     "manageHint": "カスタマーポータルで、お支払い方法の変更・請求書のダウンロード・解約ができます。",
     "notConfigured": "このサーバーではオンライン決済がまだ設定されていません。",
-    "legal": "ご登録いただくと、次の内容に同意したものとみなされます:"
+    "legal": "ご登録いただくと、次の内容に同意したものとみなされます:",
+    "pickedTitle": "{plan} プランを選択しました",
+    "pickedBody": "ワークスペースの準備ができました。以下でお支払いを完了すると {plan} プランが有効になります。"
   },
   "settings": {
     "title": "設定",

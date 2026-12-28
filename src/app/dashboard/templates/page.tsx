@@ -25,11 +25,11 @@ export default async function TemplatesPage({ searchParams }: { searchParams: Pr
         <form action={createTemplateAction} className="form-grid">
           <div>
             <label htmlFor="name">{t.name}</label>
-            <input id="name" name="name" type="text" required maxLength={120} />
+            <input id="name" name="name" type="text" required maxLength={120} placeholder={t.namePh} />
           </div>
           <div>
             <label htmlFor="description">{t.description}</label>
-            <input id="description" name="description" type="text" maxLength={300} />
+            <input id="description" name="description" type="text" maxLength={300} placeholder={t.descriptionPh} />
           </div>
           <div>
             <button className="btn">{t.create}</button>

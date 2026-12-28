@@ -538,3 +538,180 @@ test.describe('mobile (375px)', () => {
     await expect(portal.getByTestId('lang-select')).toHaveValue('es');
   });
 });
+
+test.describe('social sign-in and input hints', () => {
+  const social: Record<Lang, string[]> = {
+    en: ['Continue with Google', 'Continue with Microsoft', 'Continue with GitHub', 'Continue with Kakao'],
+    ko: ['카카오로 계속하기', 'Google로 계속하기', 'Microsoft로 계속하기', 'GitHub로 계속하기'],
+    ja: ['Googleで続ける', 'Microsoftで続ける', 'GitHubで続ける', 'カカオで続ける'],
+    es: ['Continuar con Google', 'Continuar con Microsoft', 'Continuar con GitHub', 'Continuar con Kakao'],
+  };
+  // [name, workspace, email, password, login password]
+  const hints: Record<Lang, [string, string, string, string, string]> = {
+    en: ['Jane Doe', 'Acme Inc.', 'name@company.com', 'At least 8 characters', 'Enter your password'],
+    ko: ['홍길동', '(주)오토덱', 'name@company.com', '8자 이상 입력', '비밀번호 입력'],
+    ja: ['山田 太郎', '株式会社オートデック', 'name@company.com', '8文字以上で入力', 'パスワードを入力'],
+    es: ['María García', 'Autodeck S.L.', 'nombre@empresa.com', 'Mínimo 8 caracteres', 'Introduzca su contraseña'],
+  };
+
+  test('login and signup show the four social buttons above the form, and placeholders, in every language', async ({ page }) => {
+    for (const path of ['/login', '/signup']) {
+      await page.goto(path);
+      for (const lang of LANGS) {
+        await switchLang(page, lang);
+        const buttons = page.getByTestId('social-buttons').locator('a');
+        await expect(buttons).toHaveText(social[lang]);
+        // Kakao leads only for Korean visitors.
+        await expect(buttons.first()).toHaveAttribute('data-provider', lang === 'ko' ? 'kakao' : 'google');
+        await expect(page.locator('.btn-kakao')).toHaveCSS('background-color', 'rgb(254, 229, 0)');
+        await expect(page.locator('.btn-kakao')).toHaveAttribute('href', '/api/auth/oauth/kakao');
+        // The buttons sit above the email form.
+        const socialBox = (await page.getByTestId('social-buttons').boundingBox())!;
+        const emailBox = (await page.locator('#email').boundingBox())!;
+        expect(socialBox.y + socialBox.height).toBeLessThan(emailBox.y);
+
+        const [name, workspace, email, password, loginPassword] = hints[lang];
+        await expect(page.locator('#email')).toHaveAttribute('placeholder', email);
+        if (path === '/signup') {
+          await expect(page.locator('#name')).toHaveAttribute('placeholder', name);
+          await expect(page.locator('#workspaceName')).toHaveAttribute('placeholder', workspace);
+          await expect(page.locator('#password')).toHaveAttribute('placeholder', password);
+        } else {
+          await expect(page.locator('#password')).toHaveAttribute('placeholder', loginPassword);
+        }
+      }
+    }
+  });
+
+  test('a social button starts the provider flow with a CSRF state; a forged callback is refused', async ({ page, request }) => {
+    for (const [provider, host] of [
+      ['google', 'https://accounts.google.com/'],
+      ['microsoft', 'https://login.microsoftonline.com/common/'],
+      ['github', 'https://github.com/login/oauth/authorize'],
+      ['kakao', 'https://kauth.kakao.com/oauth/authorize'],
+    ] as const) {
+      const res = await request.get(`/api/auth/oauth/${provider}`, { maxRedirects: 0 });
+      expect(res.status()).toBe(302);
+      const location = new URL(res.headers()['location']!);
+      expect(location.href.startsWith(host)).toBe(true);
+      expect(location.searchParams.get('client_id')).toBe(`e2e-${provider}-id`);
+      expect(location.searchParams.get('redirect_uri')).toBe(`http://localhost:${new URL(res.url()).port}/api/auth/oauth/${provider}/callback`);
+      const state = location.searchParams.get('state')!;
+      expect(res.headers()['set-cookie']).toContain(`dc_oauth=${provider}.${state}.`);
+      expect(res.headers()['set-cookie']).toMatch(/HttpOnly; SameSite=Lax/);
+    }
+
+    // A callback this browser never started (no matching state cookie) must not sign anyone in.
+    await page.goto('/api/auth/oauth/google/callback?code=stolen&state=attacker');
+    await expect(page).toHaveURL(/\/login\?error=oauth_state$/);
+    await expect(page.getByTestId('flash-error')).toHaveText('The sign-in session expired or did not start in this browser. Please try again.');
+    await page.goto('/dashboard');
+    await expect(page).toHaveURL(/\/login$/);
+    expect((await request.get('/api/auth/oauth/facebook', { maxRedirects: 0 })).headers()['location']).toBe('/login?error=oauth_failed');
+  });
+
+  test('choosing a paid plan on the landing page leads through sign-up or log-in to billing', async ({ page }) => {
+    await page.goto('/');
+    await page.locator('[data-plan="free"]').getByRole('link').click();
+    await expect(page).toHaveURL(/\/signup$/);
+    await page.goto('/');
+    await page.locator('[data-plan="pro"]').getByRole('link', { name: 'Choose Pro' }).click();
+    await expect(page).toHaveURL(/\/signup\?plan=pro$/);
+    // The plan rides along with the social buttons and the cross-link to the login page.
+    await expect(page.locator('.btn-google')).toHaveAttribute('href', '/api/auth/oauth/google?plan=pro');
+    await expect(page.getByRole('link', { name: 'Log in' }).last()).toHaveAttribute('href', '/login?plan=pro');
+
+    const email = `owner-${unique()}@example.com`;
+    await page.getByLabel('Your name').fill('Dana Kim');
+    await page.getByLabel('Company / workspace name').fill('Haein Logistics');
+    await page.getByLabel('Work email').fill(email);
+    await page.getByLabel('Password').fill(PASSWORD);
+    await page.getByRole('button', { name: 'Create workspace' }).click();
+    await expect(page).toHaveURL(/\/dashboard\/billing\?plan=pro$/);
+    const pick = page.getByTestId('plan-pick');
+    await expect(pick.getByRole('heading')).toHaveText('You chose the Pro plan');
+    await expect(pick.getByRole('button')).toHaveText('Upgrade to Pro · $49/month');
+    await expect(page.locator('[data-plan="pro"]')).toHaveClass(/plan-selected/);
+    await expect(page.getByTestId('current-plan')).toHaveText('Free');
+
+    // Returning customers: the same hand-off through the login form.
+    await page.getByRole('button', { name: 'Log out' }).click();
+    await page.goto('/login?plan=business');
+    await page.getByLabel('Work email').fill(email);
+    await page.getByLabel('Password').fill(PASSWORD);
+    await page.getByRole('button', { name: 'Log in' }).click();
+    await expect(page).toHaveURL(/\/dashboard\/billing\?plan=business$/);
+    await expect(page.getByTestId('plan-pick').getByRole('heading')).toHaveText('You chose the Business plan');
+    // Already signed in: the pricing link skips the form entirely. Unknown plans are ignored.
+    await page.goto('/signup?plan=pro');
+    await expect(page).toHaveURL(/\/dashboard\/billing\?plan=pro$/);
+    await page.goto('/dashboard/billing?plan=enterprise');
+    await expect(page.getByTestId('plan-pick')).toHaveCount(0);
+  });
+
+  test('dashboard forms carry translated placeholders', async ({ page }) => {
+    await signup(page);
+    await addRecipient(page, 'Borealis Freight'); // the request form only appears once a recipient exists
+    await switchLang(page, 'ko');
+    await page.goto('/dashboard/recipients');
+    await expect(page.locator('#companyName')).toHaveAttribute('placeholder', '(주)보레알리스물류');
+    await expect(page.locator('#contactName')).toHaveAttribute('placeholder', '김담당');
+    await expect(page.locator('#email')).toHaveAttribute('placeholder', 'contact@vendor.co.kr');
+    await page.goto('/dashboard/templates');
+    await expect(page.locator('#name')).toHaveAttribute('placeholder', '거래처 온보딩');
+    await expect(page.locator('#description')).toHaveAttribute('placeholder', '신규 거래처에 요청하는 서류');
+    await page.goto('/dashboard/requests');
+    await expect(page.locator('#title')).toHaveAttribute('placeholder', '비워 두면 템플릿 이름을 사용합니다');
+    await switchLang(page, 'es');
+    await page.goto('/dashboard/templates');
+    await expect(page.locator('#name')).toHaveAttribute('placeholder', 'Alta de proveedores');
+  });
+});
+
+test.describe('layout polish', () => {
+  const sheetTransform = (page: Page) => page.locator('.sheet').evaluate((el) => getComputedStyle(el).transform);
+
+  test('the sample document card on the landing page is level on desktop', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.locator('.sheet')).toContainText('W-8BEN Tax Form');
+    expect(await sheetTransform(page)).toBe('none');
+  });
+
+  test.describe('mobile (375px)', () => {
+    test.use({ viewport: { width: 375, height: 740 } });
+
+    test('the sample card is level and footer labels such as "주소" stay on one line, with no overflow', async ({ page }) => {
+      await page.goto('/');
+      expect(await sheetTransform(page)).toBe('none');
+      for (const lang of LANGS) {
+        await switchLang(page, lang);
+        await expectFitsViewport(page);
+        const labels = page.locator('.site-footer dt');
+        await expect(labels).toHaveCount(5);
+        // The label's text occupies exactly one line box (the <dt> itself stretches to its row's height), unclipped.
+        const metrics = await labels.evaluateAll((els) =>
+          els.map((el) => {
+            const range = document.createRange();
+            range.selectNodeContents(el);
+            const tops = new Set(Array.from(range.getClientRects(), (r) => Math.round(r.top)));
+            return { text: el.textContent, lines: tops.size, textWidth: range.getBoundingClientRect().width, width: el.getBoundingClientRect().width };
+          }),
+        );
+        for (const m of metrics) {
+          expect(m.lines, `"${m.text}" (${lang}) wraps`).toBe(1);
+          expect(m.textWidth, `"${m.text}" (${lang}) is clipped`).toBeLessThanOrEqual(m.width + 0.5);
+        }
+        if (lang === 'ko') await expect(labels.nth(3)).toHaveText('주소');
+      }
+      // The pages that gained social buttons still fit a phone in every language.
+      for (const path of ['/login', '/signup?plan=pro']) {
+        await page.goto(path);
+        for (const lang of LANGS) {
+          await switchLang(page, lang);
+          await expectFitsViewport(page);
+          await expect(page.getByTestId('social-buttons').locator('a')).toHaveCount(4);
+        }
+      }
+    });
+  });
+});

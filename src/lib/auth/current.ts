@@ -6,9 +6,10 @@ import { getDb } from '../db';
 import { getAppUrl } from '../env';
 import { clientIp } from '../rate-limit';
 import { getSessionContext, SESSION_TTL_MS } from '../services/auth';
+import { SESSION_COOKIE } from './cookies';
 import type { Actor, AuthContext } from '../types';
 
-export const SESSION_COOKIE = 'dc_session';
+export { SESSION_COOKIE };
 
 /** The logged-in user and their workspace, or null. Deduplicated per request. */
 export const getAuth = cache(async (): Promise<AuthContext | null> => {

@@ -79,6 +79,29 @@ Events are deduplicated by event id, ignored when older than the last applied ev
 
 **Pro → Business** does not open a second checkout: the existing subscription is upgraded in place via `POST /v1/subscriptions/{id}/upgrade` (prorated, charged immediately), so customers are never billed for two subscriptions. Downgrades and cancellations go through the customer portal.
 
+### Social sign-in (optional)
+
+`/login` and `/signup` show "Continue with Google / Microsoft / GitHub / Kakao" above the email form. A button appears only when **both** `<PROVIDER>_CLIENT_ID` and `<PROVIDER>_CLIENT_SECRET` are set, so a server without credentials simply has no social buttons. Kakao is listed first for Korean visitors.
+
+Register this redirect URI at each provider: `{APP_URL}/api/auth/oauth/{google|microsoft|github|kakao}/callback`.
+
+| Provider | Where | Notes |
+| --- | --- | --- |
+| Google | Google Cloud Console → OAuth client (Web) | scopes `openid email profile` |
+| Microsoft | Entra ID → App registration | Add the optional **ID token** claims `email` and `xms_edov` (Token configuration, or `optionalClaims.idToken` in the app manifest). `MICROSOFT_TENANT_ID` defaults to `common` |
+| GitHub | Developer settings → OAuth App | uses the primary, verified email |
+| Kakao | Kakao Developers → Kakao Login | client id = REST API key; enable **Client Secret**; turn on consent items `account_email`, `profile_nickname` |
+
+How accounts are matched (`src/lib/services/oauth.ts`):
+
+- A returning social user is recognised by the provider's account id, never by email.
+- An email is used only when the provider vouches for it (Google `email_verified`, GitHub primary + verified, Kakao valid + verified, Microsoft `xms_edov` or a personal account — an Entra tenant admin can put any address into `email`, so work accounts without `xms_edov` are refused).
+- First social sign-in with a new email creates the user, a workspace and the starter templates (respects `ALLOW_SIGNUP`).
+- If an account with that email already exists it is linked. Because password sign-ups are not email-verified, the first link **turns off the old password and signs out existing sessions**, so someone who registered the address before its owner cannot stay in the account. The owner is told on the next page and signs in with the social button from then on.
+- The flow is protected by a random `state` in an HttpOnly, SameSite=Lax cookie scoped to `/api/auth/oauth`.
+
+A paid plan picked on the landing page (`/signup?plan=pro`) is carried through email or social sign-in to `/dashboard/billing?plan=pro`.
+
 ## Environment variables
 
 See [`.env.example`](.env.example) for the full annotated list.

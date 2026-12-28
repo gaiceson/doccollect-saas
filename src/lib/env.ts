@@ -88,6 +88,14 @@ export function validateEnv(env: Env = process.env): string[] {
   } else if (email !== 'log') w.push(`EMAIL_DRIVER "${email}" is not supported; emails are only logged.`);
   else if (prod) w.push('EMAIL_DRIVER=log in production; invitation and reminder emails are stored but not delivered.');
 
+  // Social sign-in is optional per provider; only a half-filled pair is worth a warning.
+  for (const p of ['GOOGLE', 'MICROSOFT', 'GITHUB', 'KAKAO']) {
+    const id = env[`${p}_CLIENT_ID`]?.trim();
+    const secret = env[`${p}_CLIENT_SECRET`]?.trim();
+    if (Boolean(id) !== Boolean(secret)) w.push(`${p}_CLIENT_ID and ${p}_CLIENT_SECRET must both be set; the ${p[0]}${p.slice(1).toLowerCase()} sign-in button stays hidden.`);
+  }
+  if (env.MICROSOFT_TENANT_ID && !/^[A-Za-z0-9.-]+$/.test(env.MICROSOFT_TENANT_ID.trim())) w.push('MICROSOFT_TENANT_ID is not a valid tenant id or domain; using "common".');
+
   if (prod && !env.CRON_SECRET) w.push('CRON_SECRET is not set; /api/cron/expiry is disabled and expiry reminder emails will not be sent.');
 
   return w;

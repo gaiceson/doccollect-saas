@@ -51,6 +51,7 @@ export function pruneRateLimits(db: Db, now: number = Date.now()): number {
 export const LIMITS = {
   loginIp: [20, 15 * 60],
   loginEmail: [10, 15 * 60],
+  oauthIp: [30, 15 * 60],
   signupIp: [20, 60 * 60],
   uploadIp: [60, 10 * 60],
   uploadRequest: [120, 60 * 60],

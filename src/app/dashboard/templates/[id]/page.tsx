@@ -67,7 +67,7 @@ export default async function TemplatePage({ params, searchParams }: { params: P
           <input type="hidden" name="templateId" value={tpl.id} />
           <div>
             <label htmlFor="itemName">{t.itemName}</label>
-            <input id="itemName" name="name" type="text" required maxLength={160} />
+            <input id="itemName" name="name" type="text" required maxLength={160} placeholder={t.itemNamePh} />
           </div>
           <div>
             <label className="check">

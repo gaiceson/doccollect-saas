@@ -35,6 +35,15 @@ export default defineConfig({
       CREEM_PRODUCT_AGENCY: 'prod_e2e_business',
       BILLING_PORTAL_URL: 'https://www.creem.io/my-orders/login',
       EMAIL_DRIVER: 'log',
+      // Placeholder credentials: enough to render the social buttons and exercise the redirect + state check.
+      GOOGLE_CLIENT_ID: 'e2e-google-id',
+      GOOGLE_CLIENT_SECRET: 'e2e-google-secret',
+      MICROSOFT_CLIENT_ID: 'e2e-microsoft-id',
+      MICROSOFT_CLIENT_SECRET: 'e2e-microsoft-secret',
+      GITHUB_CLIENT_ID: 'e2e-github-id',
+      GITHUB_CLIENT_SECRET: 'e2e-github-secret',
+      KAKAO_CLIENT_ID: 'e2e-kakao-id',
+      KAKAO_CLIENT_SECRET: 'e2e-kakao-secret',
     },
   },
 });

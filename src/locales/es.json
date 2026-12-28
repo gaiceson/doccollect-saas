@@ -29,6 +29,9 @@
     "billing_failed": "No hemos podido iniciar el pago. Inténtelo de nuevo en unos instantes.",
     "color_invalid": "Introduzca un color como código hexadecimal de 6 dígitos, p. ej. #2563eb.",
     "logo_invalid": "El logotipo debe ser un PNG o JPG de 1 MB como máximo.",
+    "oauth_failed": "No se pudo completar el inicio de sesión con el proveedor elegido. Inténtelo de nuevo o use su correo y contraseña.",
+    "oauth_state": "La sesión de inicio caducó o no se inició en este navegador. Inténtelo de nuevo.",
+    "oauth_email": "El proveedor no ha compartido un correo electrónico verificado de su cuenta. Verifique su correo allí o regístrese con su correo electrónico.",
     "unknown": "Algo ha salido mal. Inténtelo de nuevo."
   },
   "status": {
@@ -53,7 +56,8 @@
     "document.uploaded": "Documento subido",
     "document.approved": "Documento aprobado",
     "document.rejected": "Documento rechazado",
-    "billing.plan_changed": "Plan modificado"
+    "billing.plan_changed": "Plan modificado",
+    "account.social_linked": "Inicio de sesión social conectado"
   },
   "common": {
     "appName": "DocCollect",
@@ -213,7 +217,18 @@
     "haveAccount": "¿Ya tiene una cuenta?",
     "signupClosed": "Los nuevos registros están cerrados por el momento. Contáctenos si necesita acceso.",
     "agree": "Al crear una cuenta, usted acepta nuestros",
-    "and": "y"
+    "and": "y",
+    "continueWith": "Continuar con {provider}",
+    "kakaoName": "Kakao",
+    "orEmail": "o use su correo electrónico",
+    "defaultWorkspace": "Espacio de trabajo de {name}",
+    "ph": {
+      "name": "María García",
+      "workspaceName": "Autodeck S.L.",
+      "email": "nombre@empresa.com",
+      "password": "Mínimo 8 caracteres",
+      "loginPassword": "Introduzca su contraseña"
+    }
   },
   "flash": {
     "saved": "Guardado.",
@@ -226,7 +241,8 @@
     "invited": "Correo de invitación enviado.",
     "uploaded": "Archivo recibido. ¡Gracias!",
     "checkout": "¡Gracias! Su plan se actualizará en cuanto se confirme el pago.",
-    "upgraded": "Su plan se ha mejorado."
+    "upgraded": "Su plan se ha mejorado.",
+    "linked": "Su cuenta ya está conectada con su inicio de sesión social. Por seguridad, la contraseña anterior se ha desactivado: a partir de ahora use el botón de inicio de sesión social."
   },
   "dash": {
     "title": "Resumen",
@@ -299,7 +315,10 @@
     "create": "Añadir destinatario",
     "empty": "Aún no hay destinatarios.",
     "requests": "Solicitudes",
-    "usage": "destinatarios en uso"
+    "usage": "destinatarios en uso",
+    "companyPh": "Transportes Boreal S.L.",
+    "contactPh": "Lucía Fernández",
+    "emailPh": "contacto@proveedor.es"
   },
   "templates": {
     "title": "Plantillas",
@@ -316,7 +335,10 @@
     "noItems": "Esta plantilla aún no tiene documentos.",
     "edit": "Editar",
     "deleteTemplate": "Eliminar plantilla",
-    "expiryTag": "Fecha de vencimiento"
+    "expiryTag": "Fecha de vencimiento",
+    "namePh": "Alta de proveedores",
+    "descriptionPh": "Documentos que se piden a los nuevos proveedores",
+    "itemNamePh": "Licencia comercial"
   },
   "expiry": {
     "title": "Control de vencimientos",
@@ -368,7 +390,9 @@
     "manage": "Gestionar suscripción",
     "manageHint": "Actualice su método de pago, descargue facturas o cancele desde el portal del cliente.",
     "notConfigured": "Los pagos en línea aún no están configurados en este servidor.",
-    "legal": "Al suscribirse, usted acepta nuestros"
+    "legal": "Al suscribirse, usted acepta nuestros",
+    "pickedTitle": "Ha elegido el plan {plan}",
+    "pickedBody": "Su espacio de trabajo está listo. Complete el pago a continuación para activar el plan {plan}."
   },
   "settings": {
     "title": "Configuración",

@@ -10,14 +10,27 @@ const RANK: Record<Plan, number> = { free: 0, pro: 1, business: 2 };
  * Plan cards. On the landing page they link to signup; on the billing page
  * (`current` set) higher tiers render a checkout button.
  */
-export function PricingCards({ d, current, canCheckout = false, inPlaceUpgrade = false }: { d: Dict; current?: Plan; canCheckout?: boolean; inPlaceUpgrade?: boolean }) {
+export function PricingCards({
+  d,
+  current,
+  canCheckout = false,
+  inPlaceUpgrade = false,
+  selected,
+}: {
+  d: Dict;
+  current?: Plan;
+  canCheckout?: boolean;
+  inPlaceUpgrade?: boolean;
+  /** Plan the visitor picked before signing in; highlighted on the billing page. */
+  selected?: Plan | null;
+}) {
   return (
     <div className="grid-3">
       {ORDER.map((plan) => {
         const p = d.pricing[plan];
         const isCurrent = current === plan;
         return (
-          <section key={plan} className={`card plan${isCurrent ? ' plan-current' : ''}`} data-plan={plan}>
+          <section key={plan} className={`card plan${isCurrent ? ' plan-current' : ''}${selected === plan && !isCurrent ? ' plan-selected' : ''}`} data-plan={plan}>
             <h3>{p.name}</h3>
             <p className="muted small">{p.blurb}</p>
             <p className="price">
@@ -30,7 +43,7 @@ export function PricingCards({ d, current, canCheckout = false, inPlaceUpgrade =
               ))}
             </ul>
             {current === undefined ? (
-              <Link href="/signup" className={`btn${plan === 'pro' ? '' : ' btn-ghost'}`}>
+              <Link href={plan === 'free' ? '/signup' : `/signup?plan=${plan}`} className={`btn${plan === 'pro' ? '' : ' btn-ghost'}`}>
                 {plan === 'free' ? d.pricing.startFree : `${d.pricing.choose} ${p.name}`}
               </Link>
             ) : isCurrent ? (

@@ -15,7 +15,8 @@ export type AuditAction =
   | 'document.uploaded'
   | 'document.approved'
   | 'document.rejected'
-  | 'billing.plan_changed';
+  | 'billing.plan_changed'
+  | 'account.social_linked';
 
 export function logAudit(
   db: Db,

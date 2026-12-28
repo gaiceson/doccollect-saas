@@ -175,4 +175,16 @@ export const MIGRATIONS: string[] = [
   ALTER TABLE email_outbox ADD COLUMN attempts INTEGER NOT NULL DEFAULT 0;
   ALTER TABLE email_outbox ADD COLUMN attempted_at INTEGER;
   `,
+  // 3: social sign-in identities. A provider account maps to exactly one user.
+  `
+  CREATE TABLE oauth_accounts (
+    provider TEXT NOT NULL,
+    provider_user_id TEXT NOT NULL,
+    user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    email TEXT NOT NULL,
+    created_at INTEGER NOT NULL,
+    PRIMARY KEY (provider, provider_user_id)
+  );
+  CREATE INDEX idx_oauth_accounts_user ON oauth_accounts(user_id);
+  `,
 ];
