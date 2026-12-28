@@ -715,3 +715,96 @@ test.describe('layout polish', () => {
     });
   });
 });
+
+test.describe('dashboard onboarding', () => {
+  const copy: [Lang, { newRequest: string; first: string; sample: string; intro: RegExp; steps: string[]; activity: string }][] = [
+    ['en', { newRequest: '+ New request', first: '+ Create your first request', sample: 'Try it with a sample request', intro: /^Send customers or vendors a link/, steps: ['Add a recipient', 'Send a request link', 'Review and approve'], activity: 'Activity' }],
+    ['ko', { newRequest: '+ 새 요청 만들기', first: '+ 첫 서류 요청 만들기', sample: '샘플 요청으로 체험해 보기', intro: /^고객이나 거래처에 필요한 서류 목록 링크를 보내면/, steps: ['수신자·거래처 등록', '서류 요청 링크 발송', '업로드된 서류 검토·승인'], activity: '활동 기록' }],
+    ['ja', { newRequest: '+ 新しいリクエストを作成', first: '+ 最初の書類リクエストを作成', sample: 'サンプルリクエストで試してみる', intro: /^お客様や取引先に必要書類リストのリンクを送るだけで/, steps: ['取引先を登録', '書類リクエストのリンクを送信', 'アップロードされた書類を審査・承認'], activity: 'アクティビティ' }],
+    ['es', { newRequest: '+ Nueva solicitud', first: '+ Crear mi primera solicitud', sample: 'Probar con una solicitud de ejemplo', intro: /^Envíe a sus clientes o proveedores un enlace/, steps: ['Registre un destinatario', 'Envíe el enlace de solicitud', 'Revise y apruebe'], activity: 'Actividad' }],
+  ];
+
+  test('a new workspace sees the guide right under the header, in every language, with a plain "Activity" menu', async ({ page }) => {
+    await signup(page);
+    for (const [lang, t] of copy) {
+      await switchLang(page, lang);
+      await expect(page.getByTestId('new-request')).toHaveText(t.newRequest);
+      await expect(page.getByTestId('new-request')).toHaveAttribute('href', '/dashboard/requests');
+
+      const guide = page.getByTestId('onboarding');
+      await expect(guide.locator('.onboard-intro')).toHaveText(t.intro);
+      const steps = guide.getByTestId('onboard-step');
+      await expect(steps).toHaveCount(3);
+      for (const [i, title] of t.steps.entries()) await expect(steps.nth(i).locator('strong')).toHaveText(title);
+      expect(await steps.evaluateAll((els) => els.map((el) => el.getAttribute('href')))).toEqual(['/dashboard/recipients', '/dashboard/requests', '#review']);
+      await expect(guide.getByTestId('onboard-first')).toHaveText(t.first);
+      await expect(guide.getByTestId('onboard-first')).toHaveAttribute('href', '/dashboard/requests');
+      await expect(guide.getByTestId('onboard-sample')).toHaveText(t.sample);
+
+      await expect(page.locator('.side nav a[href="/dashboard/audit"]')).toHaveText(t.activity);
+    }
+
+    // The guide is the first thing below the header: above the (still empty) number cards.
+    const guideY = (await page.getByTestId('onboarding').boundingBox())!.y;
+    expect(guideY).toBeLessThan((await page.locator('.stats').boundingBox())!.y);
+    expect(guideY).toBeGreaterThan((await page.getByRole('heading', { level: 1 }).boundingBox())!.y);
+
+    // Step 1 leads to recipients; once anything exists the guide steps aside but the button stays.
+    await switchLang(page, 'en');
+    await page.getByTestId('onboard-step').first().click();
+    await expect(page).toHaveURL(/\/dashboard\/recipients$/);
+    await addRecipient(page, 'Borealis Freight');
+    await page.goto('/dashboard');
+    await expect(page.getByTestId('onboarding')).toHaveCount(0);
+    await expect(page.getByTestId('new-request')).toBeVisible();
+    await expect(page.getByTestId('stat-completion')).toHaveText('0%');
+  });
+
+  test('"Try it with a sample request" creates an example in one click and previews the customer upload page', async ({ page }) => {
+    const email = await signup(page);
+    await page.getByTestId('onboard-sample').click();
+    await expect(page).toHaveURL(/\/dashboard\/requests\/[\w-]{22}\?ok=sample$/);
+    await expect(page.getByTestId('flash-ok')).toContainText('Sample request created');
+    await expect(page.locator('.page-head')).toContainText(`Sample Company (example) · Dana Kim · ${email}`);
+
+    const link = await page.getByTestId('magic-link').inputValue();
+    const preview = page.getByTestId('portal-preview');
+    expect(link.endsWith((await preview.getAttribute('href'))!)).toBe(true);
+    const [portal] = await Promise.all([page.waitForEvent('popup'), preview.click()]);
+    await expect(portal).toHaveURL(/\/r\/[\w-]{22}\.[\w-]{43}$/);
+    await expect(portal.getByTestId('portal-item')).toHaveCount(4);
+    await upload(portalItem(portal, 'W-8BEN / W-9 Tax Form'), pdf('w8ben.pdf'));
+    await portal.close();
+
+    // Exactly one recipient and one request were created; the dashboard now shows work instead of the guide.
+    await page.goto('/dashboard/recipients');
+    await expect(page.locator('tbody tr')).toHaveCount(1);
+    await expect(page.getByTestId('recipient-usage')).toContainText('1 / 3');
+    await page.goto('/dashboard/requests');
+    await expect(page.getByTestId('request-usage')).toContainText('1 / 3');
+    await page.goto('/dashboard');
+    await expect(page.getByTestId('onboarding')).toHaveCount(0);
+    await expect(page.getByTestId('new-request')).toBeVisible();
+    await expect(page.getByTestId('review-row')).toHaveCount(1);
+  });
+
+  test.describe('on a phone', () => {
+    test.use({ viewport: { width: 375, height: 740 } });
+
+    test('the guide and the sample request page fit 375px in all four languages', async ({ page }) => {
+      await signup(page, 'Haein Logistics International Co.');
+      for (const lang of LANGS) {
+        await switchLang(page, lang);
+        await expect(page.getByTestId('onboarding')).toBeVisible();
+        await expectFitsViewport(page);
+      }
+      await page.getByTestId('onboard-sample').click();
+      await expect(page).toHaveURL(/\?ok=sample$/);
+      for (const lang of LANGS) {
+        await switchLang(page, lang);
+        await expect(page.getByTestId('portal-preview')).toBeVisible();
+        await expectFitsViewport(page);
+      }
+    });
+  });
+});

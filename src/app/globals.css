@@ -663,6 +663,62 @@ tr:last-child td {
 .page-head {
   margin-bottom: 20px;
 }
+.page-head.row > div {
+  flex: 1 1 12em;
+  min-width: 0;
+}
+.onboard {
+  border-color: var(--brand);
+}
+.onboard .btn {
+  white-space: normal;
+  text-align: center;
+}
+.onboard .hint {
+  margin-top: 10px;
+}
+.onboard-intro {
+  font-size: 1.05rem;
+  margin: 0 0 16px;
+}
+.onboard-steps {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 18px;
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+}
+.onboard-steps a {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  height: 100%;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--paper);
+  color: var(--ink);
+  text-decoration: none;
+}
+.onboard-steps a:hover,
+.onboard-steps a:focus-visible {
+  border-color: var(--ink);
+}
+.onboard-steps .small {
+  color: var(--ink-soft);
+}
+.onboard-num {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--ink);
+  color: #fff;
+  font-weight: 700;
+  font-size: 0.9rem;
+}
 .stats {
   display: grid;
   gap: 14px;

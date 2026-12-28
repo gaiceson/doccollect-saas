@@ -4,7 +4,7 @@ import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
 import { getDb } from '@/lib/db';
 import { AppError, attempt, type ErrorCode } from '@/lib/errors';
-import { safeNextPath } from '@/lib/i18n';
+import { getDict, safeNextPath } from '@/lib/i18n';
 import { getLocale } from '@/lib/i18n/server';
 import { hit } from '@/lib/rate-limit';
 import { isPaidPlan } from '@/lib/plans';
@@ -13,7 +13,7 @@ import { actorOf, clearSessionCookie, requestIp, requireAuth, SESSION_COOKIE, se
 import { createSession, destroySession, login, signup } from '@/lib/services/auth';
 import { createRecipient, deleteRecipient } from '@/lib/services/recipients';
 import { addTemplateItem, createTemplate, deleteTemplate, deleteTemplateItem } from '@/lib/services/templates';
-import { archiveRequest, createRequest, regenerateLink, resendInvite } from '@/lib/services/requests';
+import { archiveRequest, createRequest, createSampleRequest, regenerateLink, resendInvite } from '@/lib/services/requests';
 import { approveItem, rejectItem } from '@/lib/services/review';
 import { MAX_LOGO_BYTES, renameWorkspace, updateBranding } from '@/lib/services/branding';
 import { startPlanChange } from '@/lib/billing/webhook';
@@ -25,7 +25,7 @@ function planQuery(form: FormData): string {
   return isPaidPlan(plan) ? `?plan=${plan}` : '';
 }
 
-type FlashKey = 'saved' | 'created' | 'deleted' | 'approved' | 'rejected' | 'archived' | 'regenerated' | 'invited' | 'upgraded' | 'linked';
+type FlashKey = 'saved' | 'created' | 'deleted' | 'approved' | 'rejected' | 'archived' | 'regenerated' | 'invited' | 'upgraded' | 'linked' | 'sample';
 
 function withParam(path: string, key: 'ok' | 'error', value: string): string {
   const [base, hash] = path.split('#');
@@ -155,6 +155,18 @@ export async function createRequestAction(form: FormData): Promise<void> {
   );
   if (!res.ok) fail('/dashboard/requests', res.code);
   done(`/dashboard/requests/${res.value}`, 'created');
+}
+
+/** Onboarding: an example recipient (the signed-in user's own email) and one example request, in one click. */
+export async function createSampleRequestAction(): Promise<void> {
+  const ctx = await requireAuth();
+  const actor = await actorOf(ctx);
+  const locale = await getLocale();
+  const res = await attempt(() =>
+    createSampleRequest(getDb(), ctx.workspace, actor, { companyName: getDict(locale).dash.sampleCompany, contactName: ctx.user.name, email: ctx.user.email, locale }),
+  );
+  if (!res.ok) fail('/dashboard', res.code);
+  done(`/dashboard/requests/${res.value}`, 'sample');
 }
 
 async function requestAction(form: FormData, flash: FlashKey, run: (requestId: string) => Promise<void> | void): Promise<never> {

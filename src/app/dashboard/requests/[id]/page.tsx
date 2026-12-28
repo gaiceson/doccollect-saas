@@ -9,7 +9,7 @@ import { getDb } from '@/lib/db';
 import { formatBytes, formatDateTime } from '@/lib/i18n';
 import { getI18n } from '@/lib/i18n/server';
 import { displayStatus, todayIso } from '@/lib/status';
-import { getRequestDetail, portalLink } from '@/lib/services/requests';
+import { getRequestDetail, portalLink, portalPath } from '@/lib/services/requests';
 
 export default async function RequestPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<SearchParams> }) {
   const { workspace } = await requireAuth();
@@ -43,6 +43,9 @@ export default async function RequestPage({ params, searchParams }: { params: Pr
             <input type="text" readOnly className="linkbox" value={portalLink(db, request)} aria-label={t.magicLink} data-testid="magic-link" />
             <p className="hint">{t.magicLinkHint}</p>
             <div className="row" style={{ marginTop: 12 }}>
+              <a href={portalPath(db, request)} target="_blank" rel="noopener noreferrer" className="btn btn-sm" data-testid="portal-preview">
+                {t.preview} ↗
+              </a>
               <form action={resendInviteAction}>
                 <input type="hidden" name="id" value={request.id} />
                 <button className="btn btn-ghost btn-sm">{t.resend}</button>

@@ -1,8 +1,9 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { Db } from '@/lib/db';
 import { listAudit } from '@/lib/audit';
-import { archiveRequest, countActiveRequests, createRequest, getRequestDetail, listRequests, portalLink, regenerateLink, resendInvite, resolvePortal } from '@/lib/services/requests';
-import { createTemplate, listTemplates } from '@/lib/services/templates';
+import { archiveRequest, countActiveRequests, createRequest, createSampleRequest, getRequestDetail, listRequests, portalLink, regenerateLink, resendInvite, resolvePortal } from '@/lib/services/requests';
+import { createTemplate, deleteTemplate, listTemplates } from '@/lib/services/templates';
+import { listRecipients } from '@/lib/services/recipients';
 import { signRequestToken } from '@/lib/tokens';
 import { newId } from '@/lib/ids';
 import { addRecipient, count, expectCode, makeScenario, makeTenant, setPlan, reload, testDb } from '../helpers';
@@ -66,6 +67,65 @@ describe('creating a request', () => {
     await expectCode(() => createRequest(db, a.workspace, a.actor, { recipientId: addRecipient(db, a), templateId: firstTemplate(b.workspace.id).id }), 'not_found');
     await expectCode(() => createRequest(db, a.workspace, a.actor, { recipientId: undefined, templateId: null }), 'not_found');
     expect(count(db, 'requests')).toBe(0);
+  });
+});
+
+describe('onboarding sample request', () => {
+  const sample = (t: Awaited<ReturnType<typeof makeTenant>>, locale: 'en' | 'ko' = 'en') =>
+    createSampleRequest(db, t.workspace, t.actor, { companyName: 'Sample Company (example)', contactName: t.user.name, email: t.user.email, locale });
+
+  it('creates one example recipient and one request with a working upload link', async () => {
+    const t = await makeTenant(db);
+    const detail = getRequestDetail(db, t.workspace.id, sample(t))!;
+    expect(detail.request).toMatchObject({ status: 'active', title: firstTemplate(t.workspace.id).name });
+    expect(detail.items.length).toBe(firstTemplate(t.workspace.id).items.length);
+    expect(listRecipients(db, t.workspace.id).map((r) => [r.company_name, r.contact_name, r.email])).toEqual([['Sample Company (example)', t.user.name, t.user.email]]);
+    expect(countActiveRequests(db, t.workspace.id)).toBe(1);
+    const token = portalLink(db, detail.request).split('/r/')[1]!;
+    expect((await resolvePortal(db, token))?.request.id).toBe(detail.request.id);
+  });
+
+  it('emails the invitation only to the signed-in user, and audits both steps', async () => {
+    const t = await makeTenant(db);
+    sample(t, 'ko');
+    const mails = db.prepare('SELECT to_email, locale FROM email_outbox WHERE template = ?').all('request_invite');
+    expect(mails).toEqual([{ to_email: t.user.email, locale: 'ko' }]);
+    expect(listAudit(db, t.workspace.id).map((a) => a.action)).toEqual(expect.arrayContaining(['recipient.created', 'request.created', 'request.invite_sent']));
+  });
+
+  it('skips empty templates, and leaves nothing behind when no template is usable', async () => {
+    const t = await makeTenant(db);
+    const emptyId = createTemplate(db, t.workspace.id, t.actor, { name: 'Empty' });
+    expect(getRequestDetail(db, t.workspace.id, sample(t))!.request.template_id).not.toBe(emptyId);
+
+    const u = await makeTenant(db);
+    for (const tpl of listTemplates(db, u.workspace.id)) deleteTemplate(db, u.workspace.id, u.actor, tpl.id);
+    await expectCode(() => sample(u), 'template_empty');
+    createTemplate(db, u.workspace.id, u.actor, { name: 'Empty' });
+    await expectCode(() => sample(u), 'template_empty');
+    expect(listRecipients(db, u.workspace.id)).toHaveLength(0);
+  });
+
+  it('rolls the recipient back when the request cannot be created, and respects plan limits', async () => {
+    const t = await makeTenant(db);
+    const templateId = firstTemplate(t.workspace.id).id;
+    const recipientId = addRecipient(db, t);
+    for (let i = 0; i < 3; i++) createRequest(db, t.workspace, t.actor, { recipientId, templateId });
+    await expectCode(() => sample(t), 'limit_requests');
+    expect(listRecipients(db, t.workspace.id)).toHaveLength(1);
+
+    const full = await makeTenant(db);
+    for (let i = 1; i <= 3; i++) addRecipient(db, full, i);
+    await expectCode(() => sample(full), 'limit_recipients');
+    expect(countActiveRequests(db, full.workspace.id)).toBe(0);
+  });
+
+  it('never touches another workspace', async () => {
+    const a = await makeTenant(db);
+    const b = await makeTenant(db);
+    sample(a);
+    expect(listRecipients(db, b.workspace.id)).toHaveLength(0);
+    expect(listRequests(db, b.workspace.id)).toHaveLength(0);
   });
 });
 

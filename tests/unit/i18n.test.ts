@@ -187,3 +187,19 @@ describe('email templates', () => {
     expect(subject).not.toMatch(/[\r\n]/);
   });
 });
+
+describe('dashboard onboarding copy', () => {
+  it('has three titled steps and both action labels in every language', () => {
+    for (const l of ['en', 'ko', 'ja', 'es'] as const) {
+      const t = getDict(l).dash;
+      expect(t.onboardSteps, l).toHaveLength(3);
+      for (const s of t.onboardSteps) expect(s.title.length * s.body.length, l).toBeGreaterThan(0);
+      for (const k of ['newRequest', 'onboardTitle', 'onboardIntro', 'onboardFirst', 'onboardSample', 'onboardSampleHint', 'sampleCompany'] as const) expect(t[k], `${l}.${k}`).toBeTruthy();
+      expect(getDict(l).flash.sample, l).toBeTruthy();
+    }
+  });
+
+  it('calls the audit menu "Activity" in plain words', () => {
+    expect((['en', 'ko', 'ja', 'es'] as const).map((l) => getDict(l).nav.audit)).toEqual(['Activity', '활동 기록', 'アクティビティ', 'Actividad']);
+  });
+});

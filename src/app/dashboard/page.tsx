@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { createSampleRequestAction } from '@/app/actions';
 import { Flash, type SearchParams } from '@/components/Flash';
 import { ReviewForms } from '@/components/ReviewForms';
 import { StatusBadge } from '@/components/StatusBadge';
@@ -16,16 +17,54 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
   const limits = limitsFor(workspace);
   const cap = (n: number) => (Number.isFinite(n) ? String(n) : d.dash.unlimited);
   const t = d.dash;
+  const firstRun = o.activeRequests === 0 && o.recipients === 0;
+  const stepHrefs = ['/dashboard/recipients', '/dashboard/requests', '#review'];
 
   return (
     <div className="stack">
-      <header className="page-head">
-        <h1>{t.title}</h1>
-        <p className="muted">
-          {t.welcome}, {user.name}.
-        </p>
+      <header className="page-head row between">
+        <div>
+          <h1>{t.title}</h1>
+          <p className="muted">
+            {t.welcome}, {user.name}.
+          </p>
+        </div>
+        <Link href="/dashboard/requests" className="btn" data-testid="new-request">
+          + {t.newRequest}
+        </Link>
       </header>
       <Flash d={d} params={await searchParams} />
+
+      {firstRun && (
+        <section className="card onboard" data-testid="onboarding" aria-labelledby="onboard-title">
+          <h2 id="onboard-title">{t.onboardTitle}</h2>
+          <p className="onboard-intro">{t.onboardIntro}</p>
+          <ol className="onboard-steps">
+            {t.onboardSteps.map((s, i) => (
+              <li key={s.title}>
+                <Link href={stepHrefs[i]!} data-testid="onboard-step">
+                  <span className="onboard-num" aria-hidden="true">
+                    {i + 1}
+                  </span>
+                  <strong>{s.title}</strong>
+                  <span className="small">{s.body}</span>
+                </Link>
+              </li>
+            ))}
+          </ol>
+          <div className="row">
+            <Link href="/dashboard/requests" className="btn btn-lg" data-testid="onboard-first">
+              + {t.onboardFirst}
+            </Link>
+            <form action={createSampleRequestAction}>
+              <button className="btn btn-ghost btn-lg" data-testid="onboard-sample">
+                {t.onboardSample}
+              </button>
+            </form>
+          </div>
+          <p className="hint">{t.onboardSampleHint}</p>
+        </section>
+      )}
 
       <section className="stats" aria-label={t.title}>
         <div className="card stat">
@@ -59,7 +98,7 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
         </div>
       </section>
 
-      <section className="card">
+      <section className="card" id="review">
         <h2>{t.reviewQueue}</h2>
         {o.reviewQueue.length === 0 ? (
           <p className="empty">{t.reviewEmpty}</p>

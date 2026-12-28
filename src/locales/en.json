@@ -89,7 +89,7 @@
     "recipients": "Recipients",
     "templates": "Templates",
     "expiry": "Expiry tracker",
-    "audit": "Audit log",
+    "audit": "Activity",
     "billing": "Billing",
     "settings": "Settings"
   },
@@ -242,7 +242,8 @@
     "uploaded": "Upload received. Thank you!",
     "checkout": "Thanks! Your plan will update as soon as the payment is confirmed.",
     "upgraded": "Your plan has been upgraded.",
-    "linked": "Your account is now connected to your social login. For your security the previous password was turned off — use the social sign-in button from now on."
+    "linked": "Your account is now connected to your social login. For your security the previous password was turned off — use the social sign-in button from now on.",
+    "sample": "Sample request created. Open the preview below to see the upload page your customer gets."
   },
   "dash": {
     "title": "Overview",
@@ -264,7 +265,28 @@
       "Add a recipient",
       "Create a request from a template",
       "Share the magic link and review uploads"
-    ]
+    ],
+    "newRequest": "New request",
+    "onboardTitle": "Start here",
+    "onboardIntro": "Send customers or vendors a link to the list of documents you need, then manage file uploads, review and approval, and expiry reminders in one place.",
+    "onboardSteps": [
+      {
+        "title": "Add a recipient",
+        "body": "Register the customer or vendor you need documents from."
+      },
+      {
+        "title": "Send a request link",
+        "body": "Pick a document template and email them a secure upload link."
+      },
+      {
+        "title": "Review and approve",
+        "body": "Check each uploaded file, then approve it or send it back."
+      }
+    ],
+    "onboardFirst": "Create your first request",
+    "onboardSample": "Try it with a sample request",
+    "onboardSampleHint": "One click adds an example recipient that uses your own email and one example request, so you can preview the upload page your customer sees. The invitation email goes to you only.",
+    "sampleCompany": "Sample Company (example)"
   },
   "review": {
     "approve": "Approve",
@@ -302,7 +324,8 @@
     "archive": "Archive request",
     "noFile": "No file yet",
     "reason": "Reason",
-    "usage": "active requests used"
+    "usage": "active requests used",
+    "preview": "Preview upload page"
   },
   "recipients": {
     "title": "Recipients",

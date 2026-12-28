@@ -8,9 +8,9 @@ import { hit } from '../rate-limit';
 import { getSecret, parseRequestToken, signRequestToken, verifyRequestToken } from '../tokens';
 import { optionalText } from '../validate';
 import { queueEmail } from '../email/send';
-import { getRecipient } from './recipients';
-import { getTemplate } from './templates';
-import type { Actor, FileRow, RecipientRow, RequestItemRow, RequestRow, WorkspaceRow } from '../types';
+import { createRecipient, getRecipient } from './recipients';
+import { getTemplate, listTemplates } from './templates';
+import type { Actor, FileRow, Locale, RecipientRow, RequestItemRow, RequestRow, WorkspaceRow } from '../types';
 
 /** Path of the recipient portal for a request, e.g. `/r/<id>.<signature>`. */
 export function portalPath(db: Db, request: Pick<RequestRow, 'id' | 'token_version'>): string {
@@ -76,6 +76,21 @@ export function createRequest(db: Db, workspace: WorkspaceRow, actor: Actor, inp
       logAudit(db, { workspaceId: workspace.id, actor, action: 'request.created', entityType: 'request', entityId: request.id, detail: `${request.title} → ${recipient.company_name}`, now });
       sendInvite(db, workspace, actor, request, recipient, template.items.length);
       return request.id;
+    })
+    .immediate();
+}
+
+/**
+ * Onboarding shortcut: one example recipient plus one request from the first usable template, created atomically.
+ * The caller passes the signed-in user's own email, so the invitation never reaches a third party.
+ */
+export function createSampleRequest(db: Db, workspace: WorkspaceRow, actor: Actor, input: { companyName: string; contactName: string; email: string; locale: Locale }): string {
+  return db
+    .transaction(() => {
+      const template = listTemplates(db, workspace.id).find((t) => t.items.length > 0);
+      if (!template) throw new AppError('template_empty');
+      const recipientId = createRecipient(db, workspace, actor, input);
+      return createRequest(db, workspace, actor, { recipientId, templateId: template.id });
     })
     .immediate();
 }
