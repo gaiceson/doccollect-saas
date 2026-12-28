@@ -108,7 +108,97 @@ const ko: Renderers = {
   }),
 };
 
-const RENDERERS: Record<Locale, Renderers> = { en, ko };
+const ja: Renderers = {
+  request_invite: (v) => ({
+    subject: line(`【${v.workspaceName}】書類${v.itemCount}件のご提出のお願い: ${v.title}`),
+    body: [
+      `${v.contactName} 様`,
+      '',
+      `${v.workspaceName} より、「${v.title}」に関する書類${v.itemCount}件のご提出依頼が届いています。`,
+      'アカウント登録は不要です。以下の安全なアップロードページからご提出ください。',
+      '',
+      v.link,
+      '',
+      '対応形式: PDF・JPG・PNG。このリンクを知っている方は誰でも代理でアップロードできるため、第三者には共有しないでください。',
+      '',
+      '— DocCollect より送信',
+    ].join('\n'),
+  }),
+  document_rejected: (v) => ({
+    subject: line(`【要対応】「${v.documentName}」が差し戻されました`),
+    body: [
+      `${v.contactName} 様`,
+      '',
+      `${v.workspaceName} が「${v.documentName}」を確認した結果、受理できませんでした。`,
+      '',
+      `差し戻し理由: ${v.reason}`,
+      '',
+      '以下のリンクから修正したファイルをアップロードしてください。',
+      v.link,
+      '',
+      '— DocCollect より送信',
+    ].join('\n'),
+  }),
+  document_uploaded: (v) => ({
+    subject: line(`${v.recipientCompany} が「${v.documentName}」をアップロードしました`),
+    body: [`${v.recipientCompany} が「${v.requestTitle}」の「${v.documentName}」をアップロードしました。`, '', '以下のリンクから確認し、承認または差し戻しを行ってください。', v.link, '', '— DocCollect'].join('\n'),
+  }),
+  expiry_digest: (v) => ({
+    subject: line(`【${v.workspaceName}】確認が必要な書類が${v.lines.length}件あります`),
+    body: ['以下の書類は、まもなく期限が切れるか、既に期限切れです。', '', ...v.lines.map((l) => `• ${l}`), '', '期限管理を開く:', v.link, '', '— DocCollect'].join('\n'),
+  }),
+};
+
+const es: Renderers = {
+  request_invite: (v) => ({
+    subject: line(`${v.workspaceName} le solicita ${v.itemCount} documento(s): ${v.title}`),
+    body: [
+      `Hola, ${v.contactName}:`,
+      '',
+      `${v.workspaceName} le ha pedido que aporte ${v.itemCount} documento(s) para «${v.title}».`,
+      'No necesita crear una cuenta. Abra su página segura de subida:',
+      '',
+      v.link,
+      '',
+      'Archivos aceptados: PDF, JPG o PNG. Mantenga este enlace en privado: cualquier persona que lo tenga puede subir archivos en su nombre.',
+      '',
+      '— Enviado mediante DocCollect',
+    ].join('\n'),
+  }),
+  document_rejected: (v) => ({
+    subject: line(`Acción necesaria: «${v.documentName}» no ha sido aceptado`),
+    body: [
+      `Hola, ${v.contactName}:`,
+      '',
+      `${v.workspaceName} ha revisado «${v.documentName}» y no ha podido aceptarlo.`,
+      '',
+      `Motivo: ${v.reason}`,
+      '',
+      'Suba un archivo corregido aquí:',
+      v.link,
+      '',
+      '— Enviado mediante DocCollect',
+    ].join('\n'),
+  }),
+  document_uploaded: (v) => ({
+    subject: line(`${v.recipientCompany} ha subido «${v.documentName}»`),
+    body: [`${v.recipientCompany} ha subido «${v.documentName}» para «${v.requestTitle}».`, '', 'Revíselo y apruébelo o rechácelo aquí:', v.link, '', '— DocCollect'].join('\n'),
+  }),
+  expiry_digest: (v) => ({
+    subject: line(`${v.lines.length} documento(s) requieren atención — ${v.workspaceName}`),
+    body: ['Los siguientes documentos están a punto de vencer o ya han vencido:', '', ...v.lines.map((l) => `• ${l}`), '', 'Abrir el control de vencimientos:', v.link, '', '— DocCollect'].join('\n'),
+  }),
+};
+
+/** How one line of the expiry digest describes a document's deadline. */
+export const DIGEST_WHEN: Record<Locale, { expired: (date: string) => string; left: (days: number, date: string) => string }> = {
+  en: { expired: (date) => `EXPIRED on ${date}`, left: (days, date) => `expires in ${days} day(s) (${date})` },
+  ko: { expired: (date) => `만료됨 (${date})`, left: (days, date) => `${days}일 후 만료 (${date})` },
+  ja: { expired: (date) => `期限切れ (${date})`, left: (days, date) => `あと${days}日で期限切れ (${date})` },
+  es: { expired: (date) => `VENCIDO el ${date}`, left: (days, date) => `vence en ${days} día(s) (${date})` },
+};
+
+const RENDERERS: Record<Locale, Renderers> = { en, ko, ja, es };
 
 export function renderEmail<K extends EmailTemplate>(template: K, locale: Locale, vars: EmailVars[K]): RenderedEmail {
   return RENDERERS[locale][template](vars);

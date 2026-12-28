@@ -4,6 +4,7 @@ import { limitsFor } from '../plans';
 import { addDays, daysUntil, EXPIRING_SOON_DAYS, EXPIRING_URGENT_DAYS, todayIso } from '../status';
 import { toCsv } from '../csv';
 import { queueEmail } from '../email/send';
+import { DIGEST_WHEN } from '../email/templates';
 import { listOwners } from './auth';
 import type { WorkspaceRow } from '../types';
 
@@ -89,9 +90,9 @@ export function sendExpiryReminders(db: Db, now: number = Date.now()): { workspa
         .filter(({ row, kind }) => !seen.get(row.item_id, kind, row.expires_on));
       if (fresh.length === 0) return;
       for (const owner of listOwners(db, ws.id)) {
-        const ko = owner.locale === 'ko';
+        const w = DIGEST_WHEN[owner.locale];
         const lines = fresh.map(({ row }) => {
-          const when = row.days_left < 0 ? (ko ? `만료됨 (${row.expires_on})` : `EXPIRED on ${row.expires_on}`) : ko ? `${row.days_left}일 후 만료 (${row.expires_on})` : `expires in ${row.days_left} day(s) (${row.expires_on})`;
+          const when = row.days_left < 0 ? w.expired(row.expires_on) : w.left(row.days_left, row.expires_on);
           return `${row.company_name} — ${row.document}: ${when}`;
         });
         queueEmail(db, { workspaceId: ws.id, to: owner.email, template: 'expiry_digest', locale: owner.locale, vars: { workspaceName: ws.name, lines, link: `${getAppUrl()}/dashboard/expiry` } });

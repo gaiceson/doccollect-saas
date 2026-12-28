@@ -7,7 +7,7 @@ Send a vendor, new hire or tenant **one private link**. They upload the document
 - **Stack:** Next.js 16 (App Router, Server Actions) · React 19 · TypeScript · SQLite (`better-sqlite3`) · local-disk uploads
 - **Deploy target:** Hostinger VPS (Ubuntu, Node 22) behind Cloudflare Tunnel — `https://doccollect.aiautodeck.com`
 - **Billing:** Creem (`BILLING_PROVIDER=creem`) — Pro $49/mo, Business $99/mo
-- **Languages:** English (default) + Korean, switched with the EN/KO toggle (UI, errors, emails, legal pages)
+- **Languages:** English (default), 한국어, 日本語, Español — switched with the header language menu (UI, errors, emails). No `/ko/`-style URL prefixes: the choice lives in the `lang` cookie + `localStorage`, dictionaries are `src/locales/{en,ko,ja,es}.json`, and client components read them through a React Context (`useI18n`). Legal pages keep the English original (plus the existing Korean rendition)
 
 ## Features
 
@@ -91,8 +91,9 @@ src/components     shared server/client components
 src/lib            domain logic (no Next.js imports, fully unit-tested)
   services/        auth, templates, recipients, requests, uploads, review, expiry, branding
   billing/         Creem checkout + webhook processing
-  i18n/            en / ko dictionaries and legal texts
+  i18n/            locale config, dictionary loader and legal texts
   db/              SQLite connection + migrations
+src/locales/       en / ko / ja / es dictionaries (identical key sets, enforced by tests)
 tests/             vitest unit & integration tests
 e2e/               Playwright end-to-end tests
 scripts/           db:migrate, db:seed, E2E server launcher

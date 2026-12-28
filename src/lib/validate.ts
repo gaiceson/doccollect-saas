@@ -1,4 +1,5 @@
 import { AppError, type ErrorCode } from './errors';
+import { DEFAULT_LOCALE, isLocale } from './i18n/config';
 import type { Locale } from './types';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -24,7 +25,7 @@ export function optionalText(raw: unknown, max: number): string {
 }
 
 export function toLocale(raw: unknown): Locale {
-  return raw === 'ko' ? 'ko' : 'en';
+  return isLocale(raw) ? raw : DEFAULT_LOCALE;
 }
 
 /** Reads a FormData field as a string ('' for files/missing). */

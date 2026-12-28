@@ -4,16 +4,11 @@ import { StatusBadge } from '@/components/StatusBadge';
 import { getI18n } from '@/lib/i18n/server';
 import type { DisplayStatus } from '@/lib/types';
 
-const SAMPLE: { en: string; ko: string; status: DisplayStatus }[] = [
-  { en: 'W-8BEN Tax Form', ko: 'W-8BEN 세무 양식', status: 'approved' },
-  { en: 'Business License', ko: '사업자등록증', status: 'expiring_soon' },
-  { en: 'Certificate of Insurance', ko: '보험 가입 증명서', status: 'uploaded' },
-  { en: 'Bank Account Confirmation', ko: '통장 사본', status: 'rejected' },
-  { en: 'Signed NDA', ko: '서명된 NDA', status: 'pending' },
-];
+/** Statuses of the sample checklist in the hero; the document names come from `landing.sample`. */
+const SAMPLE: DisplayStatus[] = ['approved', 'expiring_soon', 'uploaded', 'rejected', 'pending'];
 
 export default async function LandingPage() {
-  const { d, locale } = await getI18n();
+  const { d } = await getI18n();
   const l = d.landing;
   return (
     <>
@@ -36,10 +31,10 @@ export default async function LandingPage() {
         </div>
         <div className="sheet" aria-hidden="true">
           <ul>
-            {SAMPLE.map((s) => (
-              <li key={s.en}>
-                <span>{s[locale]}</span>
-                <StatusBadge d={d} status={s.status} />
+            {SAMPLE.map((status, i) => (
+              <li key={status}>
+                <span>{l.sample[i]}</span>
+                <StatusBadge d={d} status={status} />
               </li>
             ))}
           </ul>

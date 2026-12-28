@@ -301,8 +301,10 @@ const ko: Record<LegalDoc, LegalContent> = {
   },
 };
 
-const CONTENT: Record<Locale, Record<LegalDoc, LegalContent>> = { en, ko };
+const CONTENT: Record<'en' | 'ko', Record<LegalDoc, LegalContent>> = { en, ko };
 
 export function getLegal(doc: LegalDoc, locale: Locale): LegalContent {
-  return CONTENT[locale][doc];
+  // English is the authoritative text. Only the Korean rendition exists besides it;
+  // every other UI language shows the English original.
+  return CONTENT[locale === 'ko' ? 'ko' : 'en'][doc];
 }

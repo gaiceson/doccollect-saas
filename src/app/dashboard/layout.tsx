@@ -2,17 +2,19 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { logoutAction } from '@/app/actions';
-import { LangToggle } from '@/components/LangToggle';
+import { LangSelect } from '@/components/LangSelect';
 import { LegalLinks, Logo } from '@/components/SiteChrome';
 import { requireAuth } from '@/lib/auth/current';
 import { getI18n } from '@/lib/i18n/server';
 import { effectivePlan } from '@/lib/plans';
 
-export const metadata: Metadata = { title: 'Dashboard', robots: { index: false, follow: false } };
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: (await getI18n()).d.nav.dashboard, robots: { index: false, follow: false } };
+}
 
 export default async function DashboardLayout({ children }: { children: ReactNode }) {
   const { user, workspace } = await requireAuth();
-  const { d, locale } = await getI18n();
+  const { d } = await getI18n();
   const n = d.nav;
   const links: [string, string][] = [
     ['/dashboard', n.overview],
@@ -36,7 +38,7 @@ export default async function DashboardLayout({ children }: { children: ReactNod
             </span>
           </div>
         </div>
-        <nav aria-label="Dashboard">
+        <nav aria-label={n.dashboard}>
           {links.map(([href, label]) => (
             <Link key={href} href={href}>
               {label}
@@ -44,7 +46,6 @@ export default async function DashboardLayout({ children }: { children: ReactNod
           ))}
         </nav>
         <div className="bottom">
-          <LangToggle locale={locale} label={d.common.language} />
           <span className="small muted" style={{ overflowWrap: 'anywhere' }}>
             {user.email}
           </span>
@@ -54,6 +55,9 @@ export default async function DashboardLayout({ children }: { children: ReactNod
         </div>
       </aside>
       <div className="main">
+        <div className="topbar">
+          <LangSelect />
+        </div>
         <main id="main">{children}</main>
         <footer className="small muted row" style={{ marginTop: 40 }}>
           <LegalLinks d={d} />

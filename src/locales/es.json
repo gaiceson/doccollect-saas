@@ -1,0 +1,422 @@
+{
+  "errors": {
+    "invalid_input": "Algunos de los datos introducidos no son válidos. Revíselos e inténtelo de nuevo.",
+    "email_invalid": "Introduzca una dirección de correo electrónico válida.",
+    "password_too_short": "La contraseña debe tener al menos 8 caracteres.",
+    "email_taken": "Ya existe una cuenta con este correo electrónico.",
+    "signup_disabled": "Los nuevos registros están cerrados por el momento.",
+    "invalid_credentials": "Correo electrónico o contraseña incorrectos.",
+    "rate_limited": "Demasiados intentos. Espere unos minutos e inténtelo de nuevo.",
+    "name_required": "Complete todos los campos obligatorios.",
+    "not_found": "No hemos encontrado lo que buscaba.",
+    "limit_requests": "Ha alcanzado el límite de solicitudes activas de su plan. Archive una solicitud o mejore su plan.",
+    "limit_recipients": "Ha alcanzado el límite de destinatarios de su plan. Mejore su plan para añadir más.",
+    "plan_required": "Esta función no está incluida en su plan actual.",
+    "recipient_has_requests": "Este destinatario tiene solicitudes y no se puede eliminar.",
+    "template_empty": "Esta plantilla aún no tiene documentos. Añada al menos un documento primero.",
+    "link_invalid": "Este enlace no es válido o ya no está activo. Pida un enlace nuevo al remitente.",
+    "item_locked": "Este documento ya ha sido aprobado y no se puede reemplazar.",
+    "file_missing": "Seleccione un archivo para subir.",
+    "file_too_large": "El archivo supera el límite de subida de este espacio de trabajo.",
+    "file_type_invalid": "Solo se aceptan archivos PDF, JPG o PNG auténticos.",
+    "expiry_required": "Este documento requiere una fecha de vencimiento.",
+    "expiry_invalid": "Introduzca una fecha de vencimiento válida.",
+    "expiry_past": "La fecha de vencimiento no puede ser anterior a hoy.",
+    "reason_required": "Indique un motivo para que el destinatario sepa qué debe corregir.",
+    "invalid_state": "Esta acción no está disponible en el estado actual.",
+    "stale_review": "El destinatario subió un archivo nuevo después de que usted abriera esta página. Revise el archivo más reciente y decida de nuevo.",
+    "billing_not_configured": "Los pagos en línea aún no están configurados. Póngase en contacto con soporte.",
+    "billing_failed": "No hemos podido iniciar el pago. Inténtelo de nuevo en unos instantes.",
+    "color_invalid": "Introduzca un color como código hexadecimal de 6 dígitos, p. ej. #2563eb.",
+    "logo_invalid": "El logotipo debe ser un PNG o JPG de 1 MB como máximo.",
+    "unknown": "Algo ha salido mal. Inténtelo de nuevo."
+  },
+  "status": {
+    "pending": "Pendiente",
+    "uploaded": "Subido",
+    "approved": "Aprobado",
+    "rejected": "Rechazado",
+    "expiring_soon": "Vence pronto",
+    "expired": "Vencido"
+  },
+  "auditActions": {
+    "workspace.created": "Espacio de trabajo creado",
+    "workspace.branding_updated": "Marca actualizada",
+    "recipient.created": "Destinatario añadido",
+    "recipient.deleted": "Destinatario eliminado",
+    "template.created": "Plantilla creada",
+    "template.deleted": "Plantilla eliminada",
+    "request.created": "Solicitud creada",
+    "request.archived": "Solicitud archivada",
+    "request.link_regenerated": "Enlace mágico regenerado",
+    "request.invite_sent": "Correo de invitación enviado",
+    "document.uploaded": "Documento subido",
+    "document.approved": "Documento aprobado",
+    "document.rejected": "Documento rechazado",
+    "billing.plan_changed": "Plan modificado"
+  },
+  "common": {
+    "appName": "DocCollect",
+    "save": "Guardar",
+    "delete": "Eliminar",
+    "back": "Volver",
+    "required": "Obligatorio",
+    "optional": "Opcional",
+    "yes": "Sí",
+    "no": "No",
+    "none": "—",
+    "download": "Descargar",
+    "upgrade": "Mejorar plan",
+    "actions": "Acciones",
+    "created": "Creado",
+    "language": "Idioma",
+    "skipToContent": "Saltar al contenido",
+    "mainNav": "Navegación principal"
+  },
+  "nav": {
+    "features": "Funciones",
+    "pricing": "Precios",
+    "login": "Iniciar sesión",
+    "signup": "Empezar gratis",
+    "dashboard": "Panel",
+    "logout": "Cerrar sesión",
+    "overview": "Resumen",
+    "requests": "Solicitudes",
+    "recipients": "Destinatarios",
+    "templates": "Plantillas",
+    "expiry": "Vencimientos",
+    "audit": "Registro de auditoría",
+    "billing": "Facturación",
+    "settings": "Configuración"
+  },
+  "footer": {
+    "terms": "Términos del servicio",
+    "privacy": "Política de privacidad",
+    "refund": "Política de reembolso",
+    "company": "Empresa",
+    "representative": "Representante",
+    "regNo": "N.º de registro mercantil",
+    "address": "Dirección",
+    "contact": "Contacto",
+    "rights": "Todos los derechos reservados.",
+    "legal": "Información legal"
+  },
+  "landing": {
+    "eyebrow": "Cumplimiento documental para equipos B2B",
+    "heroTitle": "Deje de perseguir el papeleo. Empiece a recopilarlo.",
+    "heroSub": "DocCollect envía a sus proveedores, nuevos empleados e inquilinos un único enlace seguro, recopila todos los documentos necesarios y le avisa antes de que algo venza.",
+    "ctaPrimary": "Empezar gratis",
+    "ctaSecondary": "Ver precios",
+    "noCard": "Plan gratuito — no se necesita tarjeta de crédito.",
+    "industries": "Pensado para contabilidad, RR. HH., logística, despachos legales, inmobiliarias y agencias",
+    "sample": [
+      "Formulario fiscal W-8BEN",
+      "Licencia comercial",
+      "Certificado de seguro",
+      "Certificado de titularidad bancaria",
+      "Acuerdo de confidencialidad firmado"
+    ],
+    "featuresTitle": "Todo lo que hay entre «envíemelo, por favor» y «aprobado»",
+    "features": [
+      {
+        "title": "Un enlace, sin inicio de sesión",
+        "body": "Los destinatarios suben sus archivos desde un enlace mágico privado. Sin cuenta, sin contraseña y sin fricción."
+      },
+      {
+        "title": "Plantillas de solicitud reutilizables",
+        "body": "Alta de proveedores, KYC de empleados y evaluación de inquilinos listas para usar. Añada sus propios conjuntos de documentos en segundos."
+      },
+      {
+        "title": "Revisión en un clic",
+        "body": "Apruebe un documento o rechácelo indicando el motivo. El destinatario ve exactamente qué corregir y lo vuelve a subir."
+      },
+      {
+        "title": "Control de vencimientos",
+        "body": "Las licencias y los certificados de seguro vencen. Vea qué vence en 30 días, en 7 días o ya ha caducado."
+      },
+      {
+        "title": "Registro de auditoría",
+        "body": "Cada subida, aprobación y rechazo queda registrado con quién, cuándo y desde dónde."
+      },
+      {
+        "title": "Subidas verificadas",
+        "body": "Los archivos se comprueban por su contenido, no por su extensión. Solo pasan archivos PDF, JPG y PNG auténticos."
+      }
+    ],
+    "howTitle": "Cómo funciona",
+    "steps": [
+      {
+        "title": "Elija una plantilla",
+        "body": "Decida qué documentos necesita y si cada uno requiere fecha de vencimiento."
+      },
+      {
+        "title": "Envíe el enlace",
+        "body": "Añada un destinatario y DocCollect le enviará por correo su página privada de subida."
+      },
+      {
+        "title": "Revise y despreocúpese",
+        "body": "Apruebe o rechace las subidas y deje que el control de vencimientos vigile las fechas por usted."
+      }
+    ],
+    "pricingTitle": "Precios sencillos",
+    "pricingSub": "Empiece gratis. Mejore su plan cuando crezca su volumen de documentos."
+  },
+  "pricing": {
+    "perMonth": "/mes",
+    "current": "Plan actual",
+    "choose": "Elegir",
+    "startFree": "Empezar gratis",
+    "free": {
+      "name": "Free",
+      "blurb": "Para probarlo",
+      "features": [
+        "3 solicitudes activas",
+        "3 destinatarios",
+        "Archivos de hasta 10 MB",
+        "Flujo de revisión y registro de auditoría"
+      ]
+    },
+    "pro": {
+      "name": "Pro",
+      "blurb": "Para equipos en crecimiento",
+      "features": [
+        "50 solicitudes activas",
+        "50 destinatarios",
+        "Archivos de hasta 25 MB",
+        "Control de vencimientos (30 / 7 días / vencidos)",
+        "Exportación CSV",
+        "Correos de aviso de vencimiento"
+      ]
+    },
+    "business": {
+      "name": "Business",
+      "blurb": "Para cumplimiento a gran escala",
+      "features": [
+        "Solicitudes y destinatarios ilimitados",
+        "Todo lo incluido en Pro",
+        "Exportación del registro de auditoría",
+        "Logotipo y color de marca propios"
+      ]
+    }
+  },
+  "auth": {
+    "loginTitle": "Inicie sesión en DocCollect",
+    "signupTitle": "Cree su espacio de trabajo",
+    "email": "Correo de trabajo",
+    "password": "Contraseña",
+    "passwordHint": "Al menos 8 caracteres.",
+    "name": "Su nombre",
+    "workspaceName": "Nombre de la empresa / espacio de trabajo",
+    "loginCta": "Iniciar sesión",
+    "signupCta": "Crear espacio de trabajo",
+    "noAccount": "¿Aún no tiene cuenta?",
+    "haveAccount": "¿Ya tiene una cuenta?",
+    "signupClosed": "Los nuevos registros están cerrados por el momento. Contáctenos si necesita acceso.",
+    "agree": "Al crear una cuenta, usted acepta nuestros",
+    "and": "y"
+  },
+  "flash": {
+    "saved": "Guardado.",
+    "created": "Creado.",
+    "deleted": "Eliminado.",
+    "approved": "Documento aprobado.",
+    "rejected": "Documento rechazado. Se ha notificado al destinatario.",
+    "archived": "Solicitud archivada.",
+    "regenerated": "Se ha generado un enlace nuevo. El enlace anterior ya no funciona.",
+    "invited": "Correo de invitación enviado.",
+    "uploaded": "Archivo recibido. ¡Gracias!",
+    "checkout": "¡Gracias! Su plan se actualizará en cuanto se confirme el pago.",
+    "upgraded": "Su plan se ha mejorado."
+  },
+  "dash": {
+    "title": "Resumen",
+    "welcome": "Bienvenido de nuevo",
+    "activeRequests": "Solicitudes activas",
+    "recipients": "Destinatarios",
+    "awaitingReview": "Pendientes de revisión",
+    "completion": "Progreso total",
+    "completionHint": "documentos aprobados",
+    "expiringSoon": "Vencen en 30 días",
+    "expired": "Vencidos",
+    "breakdown": "Documentos por estado",
+    "reviewQueue": "Pendientes de revisión",
+    "reviewEmpty": "No hay nada que revisar. Las nuevas subidas aparecerán aquí.",
+    "planUsage": "Uso del plan",
+    "unlimited": "Ilimitado",
+    "getStartedTitle": "Primeros pasos",
+    "getStarted": [
+      "Añada un destinatario",
+      "Cree una solicitud a partir de una plantilla",
+      "Comparta el enlace mágico y revise las subidas"
+    ]
+  },
+  "review": {
+    "approve": "Aprobar",
+    "reject": "Rechazar",
+    "reasonPlaceholder": "Motivo del rechazo",
+    "reasonLabel": "Motivo del rechazo",
+    "uploadedAt": "Subido",
+    "expires": "Vence",
+    "file": "Archivo",
+    "viewRequest": "Abrir solicitud"
+  },
+  "requests": {
+    "title": "Solicitudes",
+    "subtitle": "Cada solicitud asigna un conjunto de documentos a un destinatario y le da un enlace privado de subida.",
+    "new": "Nueva solicitud",
+    "recipient": "Destinatario",
+    "template": "Plantilla",
+    "titleLabel": "Título (opcional)",
+    "titlePlaceholder": "Por defecto, el nombre de la plantilla",
+    "create": "Crear solicitud y enviar enlace",
+    "empty": "Aún no hay solicitudes.",
+    "needRecipient": "Añada primero un destinatario.",
+    "progress": "Progreso",
+    "statusActive": "Activa",
+    "statusArchived": "Archivada",
+    "state": "Estado",
+    "request": "Solicitud",
+    "documents": "Documentos",
+    "document": "Documento",
+    "magicLink": "Enlace de subida del destinatario",
+    "magicLinkHint": "Cualquier persona con este enlace puede subir documentos para esta solicitud. Compártalo solo con el destinatario.",
+    "linkDisabled": "Esta solicitud está archivada. Su enlace de subida está desactivado.",
+    "regenerate": "Regenerar enlace",
+    "resend": "Reenviar correo de invitación",
+    "archive": "Archivar solicitud",
+    "noFile": "Sin archivo",
+    "reason": "Motivo",
+    "usage": "solicitudes activas en uso"
+  },
+  "recipients": {
+    "title": "Destinatarios",
+    "subtitle": "Los proveedores, empleados, inquilinos o clientes de los que recopila documentos.",
+    "new": "Añadir destinatario",
+    "company": "Empresa",
+    "contact": "Persona de contacto",
+    "email": "Correo electrónico",
+    "locale": "Idioma del correo",
+    "create": "Añadir destinatario",
+    "empty": "Aún no hay destinatarios.",
+    "requests": "Solicitudes",
+    "usage": "destinatarios en uso"
+  },
+  "templates": {
+    "title": "Plantillas",
+    "subtitle": "Conjuntos reutilizables de documentos que solicitar.",
+    "new": "Nueva plantilla",
+    "name": "Nombre de la plantilla",
+    "description": "Descripción (opcional)",
+    "create": "Crear plantilla",
+    "items": "Documentos",
+    "addItem": "Añadir documento",
+    "itemName": "Nombre del documento",
+    "itemRequired": "Obligatorio",
+    "itemExpiry": "Requiere fecha de vencimiento",
+    "noItems": "Esta plantilla aún no tiene documentos.",
+    "edit": "Editar",
+    "deleteTemplate": "Eliminar plantilla",
+    "expiryTag": "Fecha de vencimiento"
+  },
+  "expiry": {
+    "title": "Control de vencimientos",
+    "subtitle": "Documentos aprobados que están a punto de vencer o que ya han vencido.",
+    "filterAll": "Todos",
+    "filter30": "En 30 días",
+    "filter7": "En 7 días",
+    "filterExpired": "Vencidos",
+    "export": "Exportar CSV",
+    "empty": "Ningún documento coincide con este filtro.",
+    "expiresOn": "Vence el",
+    "daysLeft": "Días restantes",
+    "daysAgo": "días de retraso",
+    "locked": "El control de vencimientos y la exportación CSV están disponibles en los planes Pro y Business."
+  },
+  "audit": {
+    "title": "Registro de auditoría",
+    "subtitle": "Cada subida, aprobación, rechazo y cambio de este espacio de trabajo.",
+    "export": "Exportar CSV",
+    "exportLocked": "La exportación del registro de auditoría está disponible en el plan Business.",
+    "when": "Fecha (UTC)",
+    "actor": "Autor",
+    "action": "Acción",
+    "detail": "Detalle",
+    "ip": "IP",
+    "empty": "Aún no hay actividad.",
+    "actorTypes": {
+      "user": "Equipo",
+      "recipient": "Destinatario",
+      "system": "Sistema"
+    }
+  },
+  "billing": {
+    "title": "Facturación",
+    "subtitle": "Gestione su plan. Los pagos los procesa de forma segura Creem, nuestro comerciante registrado (Merchant of Record).",
+    "currentPlan": "Plan actual",
+    "status": "Estado de la suscripción",
+    "statuses": {
+      "none": "Sin suscripción",
+      "active": "Activa",
+      "canceling": "Se cancela al final del periodo",
+      "canceled": "Cancelada",
+      "expired": "Vencida",
+      "paused": "En pausa"
+    },
+    "accessUntil": "Acceso hasta",
+    "upgradeTo": "Mejorar a",
+    "prorationHint": "Su suscripción actual se mejora sin crear otra: la diferencia prorrateada se cobra de inmediato en su método de pago guardado.",
+    "manage": "Gestionar suscripción",
+    "manageHint": "Actualice su método de pago, descargue facturas o cancele desde el portal del cliente.",
+    "notConfigured": "Los pagos en línea aún no están configurados en este servidor.",
+    "legal": "Al suscribirse, usted acepta nuestros"
+  },
+  "settings": {
+    "title": "Configuración",
+    "workspace": "Espacio de trabajo",
+    "workspaceName": "Nombre del espacio de trabajo",
+    "account": "Cuenta",
+    "branding": "Marca blanca",
+    "brandingHint": "Se muestra a los destinatarios en su página de subida.",
+    "brandingLocked": "El logotipo y el color de marca personalizados están disponibles en el plan Business.",
+    "color": "Color de marca (hex)",
+    "logo": "Logotipo (PNG o JPG, máx. 1 MB)",
+    "removeLogo": "Quitar el logotipo actual",
+    "currentLogo": "Logotipo actual"
+  },
+  "portal": {
+    "title": "Solicitud de documentos",
+    "greeting": "Hola,",
+    "intro": "le ha solicitado los documentos que aparecen a continuación. Suba cada uno en formato PDF, JPG o PNG.",
+    "progress": "aprobados",
+    "file": "Archivo",
+    "expiryDate": "Fecha de vencimiento",
+    "upload": "Subir",
+    "replace": "Reemplazar archivo",
+    "reupload": "Subir archivo corregido",
+    "renew": "Subir documento renovado",
+    "uploadedFile": "Archivo enviado",
+    "rejectedBecause": "No aceptado",
+    "lockedNote": "Aprobado — no se requiere ninguna acción.",
+    "waitingNote": "Recibido — pendiente de revisión.",
+    "expiredNote": "Este documento ha vencido. Suba una versión renovada.",
+    "expiringNote": "Este documento vence pronto. Ya puede subir una versión renovada.",
+    "maxSize": "Tamaño máximo de archivo",
+    "invalidTitle": "Este enlace no está activo",
+    "invalidBody": "El enlace no es válido, ha sido sustituido o la solicitud se ha cerrado. Pida un enlace nuevo al remitente.",
+    "poweredBy": "Recopilación segura de documentos por",
+    "privacyNote": "Sus archivos se envían únicamente a la organización solicitante."
+  },
+  "legal": {
+    "lastUpdated": "Última actualización",
+    "businessInfo": "Información de la empresa"
+  },
+  "notFound": {
+    "title": "Página no encontrada",
+    "body": "La página que busca no existe o no tiene acceso a ella.",
+    "home": "Ir al inicio"
+  },
+  "meta": {
+    "title": "DocCollect — Recopilación de documentos y control de vencimientos",
+    "description": "Recopile documentos de proveedores, empleados e inquilinos con un único enlace seguro, revíselos en un clic y controle cada fecha de vencimiento."
+  }
+}

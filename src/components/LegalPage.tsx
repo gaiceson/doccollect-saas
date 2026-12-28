@@ -31,7 +31,7 @@ export function LegalPage({ doc, d, locale }: { doc: LegalDoc; d: Dict; locale: 
           <dt>{d.footer.address}</dt>
           <dd>
             {BUSINESS.address}
-            {locale === 'en' && (
+            {locale !== 'ko' && (
               <>
                 <br />
                 {BUSINESS.addressEn}

@@ -2,7 +2,7 @@ import Link from 'next/link';
 import type { Dict } from '@/lib/i18n';
 import { BUSINESS } from '@/lib/i18n/legal';
 import type { Locale } from '@/lib/types';
-import { LangToggle } from './LangToggle';
+import { LangSelect } from './LangSelect';
 
 export function Logo({ href = '/' }: { href?: string }) {
   return (
@@ -13,7 +13,7 @@ export function Logo({ href = '/' }: { href?: string }) {
   );
 }
 
-export function SiteHeader({ d, locale, loggedIn }: { d: Dict; locale: Locale; loggedIn: boolean }) {
+export function SiteHeader({ d, loggedIn }: { d: Dict; loggedIn: boolean }) {
   return (
     <header className="site-header">
       <a href="#main" className="skip">
@@ -21,9 +21,13 @@ export function SiteHeader({ d, locale, loggedIn }: { d: Dict; locale: Locale; l
       </a>
       <div className="wrap">
         <Logo />
-        <nav className="nav" aria-label="Primary">
-          <Link href="/#features">{d.nav.features}</Link>
-          <Link href="/#pricing">{d.nav.pricing}</Link>
+        <nav className="nav" aria-label={d.common.mainNav}>
+          <Link href="/#features" className="nav-anchor">
+            {d.nav.features}
+          </Link>
+          <Link href="/#pricing" className="nav-anchor">
+            {d.nav.pricing}
+          </Link>
           {loggedIn ? (
             <Link href="/dashboard" className="btn btn-sm">
               {d.nav.dashboard}
@@ -36,8 +40,8 @@ export function SiteHeader({ d, locale, loggedIn }: { d: Dict; locale: Locale; l
               </Link>
             </>
           )}
-          <LangToggle locale={locale} label={d.common.language} />
         </nav>
+        <LangSelect />
       </div>
     </header>
   );
@@ -72,7 +76,7 @@ export function BusinessInfo({ d, locale }: { d: Dict; locale: Locale }) {
         <dt>{d.footer.address}</dt>
         <dd>
           {BUSINESS.address}
-          {locale === 'en' ? ` · ${BUSINESS.addressEn}` : ''}
+          {locale !== 'ko' ? ` · ${BUSINESS.addressEn}` : ''}
         </dd>
       </div>
       <div>
@@ -89,7 +93,7 @@ export function SiteFooter({ d, locale }: { d: Dict; locale: Locale }) {
   return (
     <footer className="site-footer">
       <div className="wrap">
-        <nav className="links" aria-label="Legal">
+        <nav className="links" aria-label={d.footer.legal}>
           <LegalLinks d={d} />
         </nav>
         <BusinessInfo d={d} locale={locale} />

@@ -1,9 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { ERROR_CODES, isErrorCode } from '@/lib/errors';
-import { renderEmail, type EmailTemplate, type EmailVars } from '@/lib/email/templates';
-import { DEFAULT_LOCALE, formatBytes, formatDateTime, getDict, isLocale, safeNextPath } from '@/lib/i18n';
-import { en } from '@/lib/i18n/en';
-import { ko } from '@/lib/i18n/ko';
+import { DIGEST_WHEN, renderEmail, type EmailTemplate, type EmailVars, type RenderedEmail } from '@/lib/email/templates';
+import { DEFAULT_LOCALE, formatBytes, formatDateTime, getDict, isLocale, LOCALE_COOKIE, LOCALE_NAMES, LOCALES, safeNextPath } from '@/lib/i18n';
+import { toLocale } from '@/lib/validate';
+import en from '@/locales/en.json';
+import ko from '@/locales/ko.json';
+import ja from '@/locales/ja.json';
+import es from '@/locales/es.json';
 import { BUSINESS, getLegal, type LegalDoc } from '@/lib/i18n/legal';
 import { DEFAULT_TEMPLATES } from '@/lib/services/templates';
 
@@ -22,45 +25,71 @@ function leaves(value: unknown): string[] {
 
 const DOCS: LegalDoc[] = ['terms', 'privacy', 'refund'];
 
-describe('dictionaries', () => {
-  it('defaults to English', () => {
+const FILES = { en, ko, ja, es };
+const TRANSLATED = ['ko', 'ja', 'es'] as const;
+
+describe('dictionaries (locales/{en,ko,ja,es}.json)', () => {
+  it('supports exactly en, ko, ja and es, defaulting to English', () => {
+    expect([...LOCALES]).toEqual(['en', 'ko', 'ja', 'es']);
     expect(DEFAULT_LOCALE).toBe('en');
-    expect(getDict('en')).toBe(en);
-    expect(getDict('ko')).toBe(ko);
+    expect(Object.keys(FILES)).toEqual([...LOCALES]);
+    for (const l of LOCALES) expect(getDict(l)).toBe(FILES[l]);
+    expect(LOCALE_NAMES).toEqual({ en: 'English', ko: '한국어', ja: '日本語', es: 'Español' });
   });
 
-  it('Korean mirrors the English structure exactly (keys and list lengths)', () => {
-    expect(shape(ko)).toEqual(shape(en));
+  it.each(TRANSLATED)('%s has no missing and no extra keys compared with English', (l) => {
+    const base = Object.keys(shape(en));
+    const keys = Object.keys(shape(FILES[l]));
+    expect(base.filter((k) => !keys.includes(k))).toEqual([]);
+    expect(keys.filter((k) => !base.includes(k))).toEqual([]);
   });
 
-  it('has no empty strings in either language', () => {
-    for (const s of [...leaves(en), ...leaves(ko)]) expect(s.trim().length).toBeGreaterThan(0);
+  it.each(TRANSLATED)('%s mirrors the English structure exactly (leaf types and list lengths)', (l) => {
+    expect(shape(FILES[l])).toEqual(shape(en));
   });
 
-  it('translates every error code in both languages', () => {
+  it.each(LOCALES)('%s has no empty strings', (l) => {
+    for (const s of leaves(FILES[l])) expect(s.trim().length).toBeGreaterThan(0);
+  });
+
+  it.each(LOCALES)('%s translates every error code', (l) => {
+    expect(Object.keys(FILES[l].errors).sort()).toEqual([...ERROR_CODES].sort());
     for (const code of ERROR_CODES) {
-      expect(en.errors[code]).toBeTruthy();
-      expect(ko.errors[code]).toBeTruthy();
-      expect(ko.errors[code]).not.toBe(en.errors[code]);
+      expect(getDict(l).errors[code]).toBeTruthy();
+      if (l !== 'en') expect(getDict(l).errors[code]).not.toBe(en.errors[code]);
     }
-    expect(Object.keys(en.errors).sort()).toEqual([...ERROR_CODES].sort());
   });
 
-  it('actually translates Korean UI text (contains Hangul)', () => {
-    const hangul = leaves(ko).filter((s) => /[가-힣]/.test(s)).length;
-    expect(hangul / leaves(ko).length).toBeGreaterThan(0.85);
+  it('is really translated: Hangul in ko, kana/kanji in ja, non-English text in es', () => {
+    const share = (l: (typeof TRANSLATED)[number], hit: (s: string, i: number) => boolean) => leaves(FILES[l]).filter(hit).length / leaves(FILES[l]).length;
+    const english = leaves(en);
+    expect(share('ko', (s) => /[가-힣]/.test(s))).toBeGreaterThan(0.85);
+    expect(share('ja', (s) => /[\u3040-\u30ff\u4e00-\u9fff]/.test(s))).toBeGreaterThan(0.85);
+    expect(share('es', (s, i) => s !== english[i])).toBeGreaterThan(0.85);
+    expect(leaves(ja).some((s) => /[가-힣]/.test(s))).toBe(false);
+  });
+
+  it('keeps plan names and the product name untranslated', () => {
+    for (const l of LOCALES) {
+      const d = getDict(l);
+      expect([d.pricing.free.name, d.pricing.pro.name, d.pricing.business.name]).toEqual(['Free', 'Pro', 'Business']);
+      expect(d.common.appName).toBe('DocCollect');
+    }
   });
 
   it('labels all six document statuses', () => {
-    expect(Object.keys(en.status).sort()).toEqual(['approved', 'expired', 'expiring_soon', 'pending', 'rejected', 'uploaded']);
+    for (const l of LOCALES) expect(Object.keys(FILES[l].status).sort()).toEqual(['approved', 'expired', 'expiring_soon', 'pending', 'rejected', 'uploaded']);
     expect(en.status.expiring_soon).toBe('Expiring Soon');
   });
 });
 
 describe('locale helpers', () => {
   it('validates locales and error codes', () => {
-    expect(isLocale('ko')).toBe(true);
-    expect(isLocale('jp')).toBe(false);
+    for (const l of ['en', 'ko', 'ja', 'es']) expect(isLocale(l)).toBe(true);
+    for (const v of ['jp', 'EN', '', null, undefined, 'toString']) expect(isLocale(v)).toBe(false);
+    expect(toLocale('ja')).toBe('ja');
+    expect(toLocale('fr')).toBe('en');
+    expect(LOCALE_COOKIE).toBe('lang');
     expect(isErrorCode('file_too_large')).toBe(true);
     expect(isErrorCode('toString')).toBe(false);
   });
@@ -86,6 +115,11 @@ describe('legal pages', () => {
     expect(e.title).not.toMatch(/[가-힣]/);
   });
 
+  it.each(DOCS)('%s keeps the English original for Japanese and Spanish', (doc) => {
+    expect(getLegal(doc, 'ja')).toBe(getLegal(doc, 'en'));
+    expect(getLegal(doc, 'es')).toBe(getLegal(doc, 'en'));
+  });
+
   it('carries the registered business details', () => {
     expect(BUSINESS).toMatchObject({
       name: '해인링크 (HAEIN LINK)',
@@ -105,7 +139,7 @@ describe('legal pages', () => {
 });
 
 describe('default templates', () => {
-  it.each(['en', 'ko'] as const)('ships three starter templates in %s', (locale) => {
+  it.each(['en', 'ko', 'ja', 'es'] as const)('ships three starter templates in %s', (locale) => {
     const t = DEFAULT_TEMPLATES[locale];
     expect(t).toHaveLength(3);
     for (const tpl of t) {
@@ -125,18 +159,27 @@ describe('email templates', () => {
     expiry_digest: { workspaceName: 'Haein', lines: ['Acme — License: expires in 5 day(s)'], link: 'https://x/dashboard/expiry' },
   };
 
-  it.each(Object.keys(vars) as EmailTemplate[])('%s renders in English and Korean with its link', (template) => {
-    const e = renderEmail(template, 'en', vars[template] as never);
-    const k = renderEmail(template, 'ko', vars[template] as never);
-    expect(e.body).toContain(vars[template].link);
-    expect(k.body).toContain(vars[template].link);
+  it.each(Object.keys(vars) as EmailTemplate[])('%s renders in all four languages with its link', (template) => {
+    const [e, k, j, s] = LOCALES.map((l) => renderEmail(template, l, vars[template] as never)) as [RenderedEmail, RenderedEmail, RenderedEmail, RenderedEmail];
+    for (const mail of [e, k, j, s]) expect(mail.body).toContain(vars[template].link);
     expect(k.subject).toMatch(/[가-힣]/);
+    expect(j.subject).toMatch(/[\u3040-\u30ff\u4e00-\u9fff]/);
     expect(e.subject).not.toMatch(/[가-힣]/);
+    expect(new Set([e.subject, k.subject, j.subject, s.subject]).size).toBe(4);
+    expect(new Set([e.body, k.body, j.body, s.body]).size).toBe(4);
+  });
+
+  it('describes expiry deadlines in the owner\'s language', () => {
+    for (const l of LOCALES) {
+      expect(DIGEST_WHEN[l].left(5, '2027-01-01')).toMatch(/5.*2027-01-01/);
+      expect(DIGEST_WHEN[l].expired('2026-12-01')).toContain('2026-12-01');
+    }
+    expect(new Set(LOCALES.map((l) => DIGEST_WHEN[l].left(5, '2027-01-01'))).size).toBe(4);
   });
 
   it('shows the rejection reason to the recipient', () => {
     expect(renderEmail('document_rejected', 'en', vars.document_rejected).body).toContain('Blurry scan');
-    expect(renderEmail('document_rejected', 'ko', vars.document_rejected).body).toContain('Blurry scan');
+    for (const l of LOCALES) expect(renderEmail('document_rejected', l, vars.document_rejected).body).toContain('Blurry scan');
   });
 
   it('keeps subjects on one line even with hostile names (header injection)', () => {

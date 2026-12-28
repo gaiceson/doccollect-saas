@@ -2,6 +2,7 @@ import { createRecipientAction, deleteRecipientAction } from '@/app/actions';
 import { Flash, type SearchParams } from '@/components/Flash';
 import { requireAuth } from '@/lib/auth/current';
 import { getDb } from '@/lib/db';
+import { LOCALE_NAMES, LOCALES } from '@/lib/i18n/config';
 import { getI18n } from '@/lib/i18n/server';
 import { limitsFor } from '@/lib/plans';
 import { listRecipients } from '@/lib/services/recipients';
@@ -44,8 +45,11 @@ export default async function RecipientsPage({ searchParams }: { searchParams: P
           <div>
             <label htmlFor="locale">{t.locale}</label>
             <select id="locale" name="locale" defaultValue={locale}>
-              <option value="en">English</option>
-              <option value="ko">한국어</option>
+              {LOCALES.map((l) => (
+                <option key={l} value={l}>
+                  {LOCALE_NAMES[l]}
+                </option>
+              ))}
             </select>
           </div>
           <div>

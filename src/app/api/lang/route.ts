@@ -1,7 +1,7 @@
 import { isLocale, LOCALE_COOKIE, safeNextPath } from '@/lib/i18n';
 import { getAppUrl } from '@/lib/env';
 
-/** EN/KO toggle: stores the choice in a cookie and returns to the page the visitor was on. */
+/** No-JavaScript fallback of the language menu: stores the choice in the `lang` cookie and returns to the page the visitor was on. */
 export async function GET(req: Request) {
   const url = new URL(req.url);
   const lang = url.searchParams.get('l');

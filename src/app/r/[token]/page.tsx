@@ -3,7 +3,7 @@ import type { CSSProperties } from 'react';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Flash, type SearchParams } from '@/components/Flash';
-import { LangToggle } from '@/components/LangToggle';
+import { LangSelect } from '@/components/LangSelect';
 import { LegalLinks } from '@/components/SiteChrome';
 import { StatusBadge } from '@/components/StatusBadge';
 import { getDb } from '@/lib/db';
@@ -13,14 +13,16 @@ import { canUpload, displayStatus, todayIso } from '@/lib/status';
 import { getBranding } from '@/lib/services/branding';
 import { resolvePortal } from '@/lib/services/requests';
 
-export const metadata: Metadata = { title: 'Document request', robots: { index: false, follow: false }, referrer: 'no-referrer' };
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: (await getI18n()).d.portal.title, robots: { index: false, follow: false }, referrer: 'no-referrer' };
+}
 
 /** Login-free recipient portal. The token in the URL is the only credential. */
 export default async function PortalPage({ params, searchParams }: { params: Promise<{ token: string }>; searchParams: Promise<SearchParams> }) {
   const { token } = await params;
   const portal = resolvePortal(getDb(), token);
   if (!portal) notFound();
-  const { d, locale } = await getI18n();
+  const { d } = await getI18n();
   const t = d.portal;
   const { request, recipient, workspace, items } = portal;
   const today = todayIso();
@@ -39,7 +41,7 @@ export default async function PortalPage({ params, searchParams }: { params: Pro
             {workspace.name}
           </span>
           <span className="grow" />
-          <LangToggle locale={locale} label={d.common.language} />
+          <LangSelect />
         </div>
       </header>
 

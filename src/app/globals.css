@@ -49,7 +49,6 @@ h3 {
   line-height: 1.2;
   margin: 0 0 0.5em;
   letter-spacing: -0.01em;
-  word-break: keep-all;
 }
 h1 {
   font-size: clamp(1.6rem, 2.4vw, 2rem);
@@ -62,6 +61,9 @@ h3 {
 }
 p {
   margin: 0 0 1em;
+}
+/* Korean reads best when lines break between words. Japanese has no spaces, so it must not inherit this. */
+:lang(ko) :is(h1, h2, h3, p) {
   word-break: keep-all;
 }
 a {
@@ -171,21 +173,20 @@ a {
 }
 .lang {
   display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  flex: none;
+}
+.lang select {
+  width: auto;
+  min-height: 34px;
+  padding: 5px 9px;
   border: 1px solid var(--line);
   border-radius: 999px;
-  overflow: hidden;
   background: var(--card);
-}
-.lang a {
-  padding: 4px 11px;
-  font: 600 0.78rem var(--sans);
-  letter-spacing: 0.04em;
-  color: var(--ink-soft);
-  text-decoration: none;
-}
-.lang a[aria-current='true'] {
-  background: var(--ink);
-  color: #fff;
+  font: 600 0.82rem var(--sans);
+  cursor: pointer;
 }
 
 .site-footer {
@@ -587,6 +588,11 @@ tr:last-child td {
   padding: 28px clamp(16px, 3vw, 40px) 48px;
   min-width: 0;
 }
+.topbar {
+  display: flex;
+  justify-content: flex-end;
+  margin: -10px 0 8px;
+}
 .page-head {
   margin-bottom: 20px;
 }
@@ -661,6 +667,13 @@ tr:last-child td {
 }
 .portal-org {
   font: 700 1.15rem var(--serif);
+  flex: 1 1 8em;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+/* Stays on the right even when a long organisation name pushes it to its own row. */
+.portal-head .lang {
+  margin-left: auto;
 }
 .doc {
   border-left: 4px solid var(--line);
@@ -703,6 +716,8 @@ tr:last-child td {
 }
 .legal dd {
   margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 @media (max-width: 820px) {
@@ -712,6 +727,14 @@ tr:last-child td {
   }
   .app {
     grid-template-columns: 1fr;
+    position: relative;
+  }
+  /* Stacked layout: the language menu sits on the logo row, top right. */
+  .topbar {
+    position: absolute;
+    top: 18px;
+    right: 14px;
+    margin: 0;
   }
   .side {
     border-right: 0;
@@ -725,6 +748,27 @@ tr:last-child td {
     flex-direction: row;
     align-items: center;
     margin-top: 0;
+  }
+}
+
+@media (max-width: 640px) {
+  /* Row 1: logo + language menu. Row 2: the links. */
+  .site-header .wrap {
+    gap: 10px 14px;
+    padding: 12px 0;
+  }
+  .site-header .lang {
+    margin-left: auto;
+  }
+  .site-header .nav {
+    order: 3;
+    width: 100%;
+    margin-left: 0;
+    gap: 14px;
+    justify-content: flex-end;
+  }
+  .nav .nav-anchor {
+    display: none;
   }
 }
 

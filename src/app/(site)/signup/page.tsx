@@ -7,7 +7,9 @@ import { getAuth } from '@/lib/auth/current';
 import { allowSignup } from '@/lib/env';
 import { getI18n } from '@/lib/i18n/server';
 
-export const metadata: Metadata = { title: 'Sign up' };
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: (await getI18n()).d.auth.signupCta };
+}
 
 export default async function SignupPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   if (await getAuth()) redirect('/dashboard');

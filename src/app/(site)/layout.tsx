@@ -8,7 +8,7 @@ export default async function SiteLayout({ children }: { children: ReactNode }) 
   const auth = await getAuth();
   return (
     <>
-      <SiteHeader d={d} locale={locale} loggedIn={Boolean(auth)} />
+      <SiteHeader d={d} loggedIn={Boolean(auth)} />
       <main id="main">{children}</main>
       <SiteFooter d={d} locale={locale} />
     </>

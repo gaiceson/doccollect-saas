@@ -55,6 +55,40 @@ export const DEFAULT_TEMPLATES: Record<Locale, DefaultTemplate[]> = {
       items: [item('신분증 사본', true, true), item('소득 증빙 서류', true, false), item('최근 3개월 은행 거래내역', true, false), item('추천서', false, false)],
     },
   ],
+  ja: [
+    {
+      name: '取引先オンボーディング (Vendor Onboarding)',
+      description: '新規取引先向けの W-8BEN、営業許可証、保険証書。',
+      items: [item('W-8BEN / W-9 税務フォーム', true, false), item('営業許可証', true, true), item('保険加入証明書', true, true), item('銀行口座確認書', false, false)],
+    },
+    {
+      name: '従業員 KYC (Employee KYC)',
+      description: '新入社員の本人確認および就労資格の確認書類。',
+      items: [item('公的機関発行の顔写真付き身分証明書', true, true), item('住所確認書類', true, false), item('署名済み雇用契約書', true, false), item('就労ビザ / 在留資格証明', false, true)],
+    },
+    {
+      name: '入居審査 (Tenant Screening)',
+      description: '入居申込者の本人確認と収入確認。',
+      items: [item('顔写真付き身分証明書', true, true), item('収入証明書', true, false), item('銀行取引明細（直近3か月）', true, false), item('推薦状', false, false)],
+    },
+  ],
+  es: [
+    {
+      name: 'Alta de proveedores (Vendor Onboarding)',
+      description: 'W-8BEN, licencia comercial y seguro para nuevos proveedores.',
+      items: [item('Formulario fiscal W-8BEN / W-9', true, false), item('Licencia comercial', true, true), item('Certificado de seguro', true, true), item('Certificado de titularidad bancaria', false, false)],
+    },
+    {
+      name: 'KYC de empleados (Employee KYC)',
+      description: 'Documentos de identidad y de aptitud laboral para nuevas incorporaciones.',
+      items: [item('Documento de identidad oficial con foto', true, true), item('Justificante de domicilio', true, false), item('Contrato de trabajo firmado', true, false), item('Permiso de trabajo / visado', false, true)],
+    },
+    {
+      name: 'Evaluación de inquilinos (Tenant Screening)',
+      description: 'Verificación de identidad e ingresos de solicitantes de alquiler.',
+      items: [item('Documento de identidad con foto', true, true), item('Justificante de ingresos', true, false), item('Extractos bancarios (últimos 3 meses)', true, false), item('Carta de referencia', false, false)],
+    },
+  ],
 };
 
 function insertTemplate(db: Db, workspaceId: string, name: string, description: string, items: TemplateItemInput[], now: number): string {

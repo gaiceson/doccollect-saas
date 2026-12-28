@@ -51,6 +51,28 @@ async function upload(item: Locator, file: { name: string; mimeType: string; buf
 
 const pdf = (name: string) => ({ name, mimeType: 'application/pdf', buffer: PDF });
 
+type Lang = 'en' | 'ko' | 'ja' | 'es';
+
+/** Picks a language in the header dropdown and waits for the page to re-render in it. */
+async function switchLang(page: Page, lang: Lang): Promise<void> {
+  await page.getByTestId('lang-select').selectOption(lang);
+  await expect(page.locator('html')).toHaveAttribute('lang', lang);
+  await expect(page.getByTestId('lang-select')).toHaveValue(lang);
+}
+
+const langCookie = async (page: Page) => (await page.context().cookies()).find((c) => c.name === 'lang')?.value;
+const langStored = (page: Page) => page.evaluate(() => window.localStorage.getItem('lang'));
+
+/** The page must not scroll sideways and the language menu must sit fully inside the viewport, on the right. */
+async function expectFitsViewport(page: Page): Promise<void> {
+  const { scrollWidth, clientWidth } = await page.evaluate(() => ({ scrollWidth: document.documentElement.scrollWidth, clientWidth: document.documentElement.clientWidth }));
+  expect(scrollWidth, `horizontal overflow on ${page.url()}`).toBeLessThanOrEqual(clientWidth);
+  const box = (await page.getByTestId('lang-select').boundingBox())!;
+  expect(box.x).toBeGreaterThanOrEqual(0);
+  expect(box.x + box.width).toBeLessThanOrEqual(clientWidth);
+  expect(box.x + box.width / 2).toBeGreaterThan(clientWidth / 2);
+}
+
 test.describe('public pages', () => {
   for (const [path, title] of [
     ['/terms', 'Terms of Service'],
@@ -81,21 +103,69 @@ test.describe('public pages', () => {
     await expect(footer).toContainText('253-46-00451');
   });
 
-  test('landing page is English by default and switches to Korean with the EN/KO toggle', async ({ page }) => {
+  test('landing page is English by default; EN → KO → JA → ES switches instantly, keeps the URL and survives reloads', async ({ page }) => {
     await page.goto('/');
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
     await expect(page.getByRole('heading', { level: 1 })).toContainText('Stop chasing paperwork');
-    await expect(page.locator('[data-plan="pro"]')).toContainText('$49');
-    await expect(page.locator('[data-plan="business"]')).toContainText('$99');
+    await expect(page.getByTestId('lang-select')).toHaveValue('en');
+    await expect(page.getByTestId('lang-select').locator('option')).toHaveText(['English', '한국어', '日本語', 'Español']);
+    expect(await langCookie(page)).toBeUndefined(); // nothing stored before a choice is made
 
-    await page.getByRole('link', { name: 'KO', exact: true }).click();
-    await expect(page.locator('html')).toHaveAttribute('lang', 'ko');
-    await expect(page.getByRole('heading', { level: 1 })).toContainText('서류 독촉은 그만');
+    const expected: [Lang, string, string, string][] = [
+      ['ko', '서류 독촉은 그만', '무료로 시작', '/월'],
+      ['ja', '書類の催促はもう終わり', '無料で始める', '/月'],
+      ['es', 'Deje de perseguir el papeleo', 'Empezar gratis', '/mes'],
+    ];
+    for (const [lang, hero, cta, perMonth] of expected) {
+      await switchLang(page, lang);
+      await expect(page).toHaveURL(/\/$/); // no /ko/, /ja/, /es/ prefix
+      await expect(page.getByRole('heading', { level: 1 })).toContainText(hero);
+      await expect(page.locator('.site-header').getByRole('link', { name: cta })).toBeVisible();
+      // Prices stay in dollars in every language.
+      await expect(page.locator('[data-plan="free"]')).toContainText('$0');
+      await expect(page.locator('[data-plan="pro"]')).toContainText(`$49${perMonth}`);
+      await expect(page.locator('[data-plan="business"]')).toContainText(`$99${perMonth}`);
+      expect(await langCookie(page)).toBe(lang);
+      expect(await langStored(page)).toBe(lang);
 
-    // The choice persists across pages, including legal pages.
+      await page.reload();
+      await expect(page.locator('html')).toHaveAttribute('lang', lang);
+      await expect(page.getByRole('heading', { level: 1 })).toContainText(hero);
+      await expect(page.getByTestId('lang-select')).toHaveValue(lang);
+    }
+
+    // The choice follows the visitor to other pages.
+    await page.goto('/login');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Inicie sesión en DocCollect');
+    await page.goto('/signup');
+    await expect(page.getByRole('button', { name: 'Crear espacio de trabajo' })).toBeVisible();
+    await switchLang(page, 'en');
+    await expect(page.getByRole('button', { name: 'Create workspace' })).toBeVisible();
+  });
+
+  test('localStorage restores the language when the cookie is gone', async ({ page }) => {
+    await page.goto('/');
+    await switchLang(page, 'ja');
+    await page.context().clearCookies();
+    await page.goto('/login');
+    await expect(page.locator('html')).toHaveAttribute('lang', 'ja');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('DocCollect にログイン');
+    expect(await langCookie(page)).toBe('ja');
+  });
+
+  test('legal pages keep the English original in Japanese and Spanish', async ({ page }) => {
+    await page.goto('/');
+    for (const lang of ['ja', 'es'] as const) {
+      await switchLang(page, lang);
+      await page.goto('/refund');
+      await expect(page.getByRole('heading', { level: 1, name: 'Refund Policy' })).toBeVisible();
+      await page.goto('/');
+    }
+    // Korean keeps its existing rendition; switching back on the page itself stays on the page.
+    await switchLang(page, 'ko');
     await page.goto('/refund');
     await expect(page.getByRole('heading', { level: 1, name: '환불정책' })).toBeVisible();
-    await page.getByRole('link', { name: 'EN', exact: true }).click();
+    await switchLang(page, 'en');
     await expect(page).toHaveURL(/\/refund$/);
     await expect(page.getByRole('heading', { level: 1, name: 'Refund Policy' })).toBeVisible();
   });
@@ -232,7 +302,7 @@ test.describe('document collection flow', () => {
     await expect(page.locator('[data-action="request.created"]')).toHaveCount(1);
   });
 
-  test('portal rejects disguised files and missing expiry dates, and works in Korean', async ({ page, browser }) => {
+  test('portal rejects disguised files and missing expiry dates, and works in every language', async ({ page, browser }) => {
     await signup(page);
     await addRecipient(page, 'Borealis Freight');
     const portal = await asRecipient(browser, await createRequest(page));
@@ -253,11 +323,24 @@ test.describe('document collection flow', () => {
     expect(res.status()).toBe(303);
     expect(res.headers()['location']).toContain('error=expiry_required');
 
-    await portal.getByRole('link', { name: 'KO', exact: true }).click();
-    await expect(portal).toHaveURL(new RegExp(`/r/${token.replace('.', '\\.')}$`));
-    await expect(portal.locator('html')).toHaveAttribute('lang', 'ko');
-    await expect(taxForm.locator('.badge')).toHaveText('제출 대기');
-    await expect(taxForm.getByRole('button', { name: '업로드' })).toBeVisible();
+    // The recipient switches language on the portal itself; the magic link stays the same.
+    const portalTexts: [Lang, string, string][] = [
+      ['ko', '제출 대기', '업로드'],
+      ['ja', '未提出', 'アップロード'],
+      ['es', 'Pendiente', 'Subir'],
+    ];
+    for (const [lang, badge, button] of portalTexts) {
+      await switchLang(portal, lang);
+      await expect(portal).toHaveURL(new RegExp(`/r/${token.replace('.', '\\.')}`));
+      await expect(taxForm.locator('.badge')).toHaveText(badge);
+      await expect(taxForm.getByRole('button', { name: button, exact: true })).toBeVisible();
+    }
+    await portal.reload();
+    await expect(portal.locator('html')).toHaveAttribute('lang', 'es');
+    // Uploading still works in the selected language, with a translated confirmation.
+    await upload(taxForm, pdf('w8ben.pdf'));
+    await expect(portal.getByTestId('flash-ok')).toHaveText('Archivo recibido. ¡Gracias!');
+    await expect(taxForm.locator('.badge')).toHaveText('Subido');
   });
 
   test('forged, revoked and archived magic links show the inactive-link page (404)', async ({ page, browser }) => {
@@ -358,5 +441,100 @@ test.describe('plans and billing', () => {
     const body = JSON.stringify({ id: 'evt_e2e', eventType: 'checkout.completed', object: {} });
     expect((await request.post('/api/webhooks/billing', { data: body, headers: { 'content-type': 'application/json' } })).status()).toBe(401);
     expect((await request.post('/api/webhooks/billing', { data: body, headers: { 'content-type': 'application/json', 'creem-signature': 'f'.repeat(64) } })).status()).toBe(401);
+  });
+});
+
+const LANGS: Lang[] = ['en', 'ko', 'ja', 'es'];
+
+test.describe('languages across the app', () => {
+  test('dashboard switches EN → KO → JA → ES in place and keeps the choice after reload and navigation', async ({ page }) => {
+    await signup(page);
+    const texts: [Lang, string, string, string][] = [
+      ['ko', '개요', '서류 요청', '로그아웃'],
+      ['ja', '概要', '書類リクエスト', 'ログアウト'],
+      ['es', 'Resumen', 'Solicitudes', 'Cerrar sesión'],
+    ];
+    for (const [lang, overview, requests, logout] of texts) {
+      await switchLang(page, lang);
+      await expect(page).toHaveURL(/\/dashboard$/);
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText(overview);
+      await expect(page.getByRole('button', { name: logout })).toBeVisible();
+      await page.reload();
+      await expect(page.locator('html')).toHaveAttribute('lang', lang);
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText(overview);
+      await page.locator('.side').getByRole('link', { name: requests, exact: true }).click();
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText(requests);
+      await page.goto('/dashboard');
+    }
+
+    // Every dashboard screen is translated, and the session survived the switches.
+    const spanish: [string, string][] = [
+      ['/dashboard/recipients', 'Destinatarios'],
+      ['/dashboard/templates', 'Plantillas'],
+      ['/dashboard/expiry', 'Control de vencimientos'],
+      ['/dashboard/audit', 'Registro de auditoría'],
+      ['/dashboard/billing', 'Facturación'],
+      ['/dashboard/settings', 'Configuración'],
+    ];
+    for (const [path, title] of spanish) {
+      await page.goto(path);
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText(title);
+    }
+    await expect(page.getByTestId('plan-badge')).toHaveText('Free');
+    await page.goto('/dashboard/billing');
+    await expect(page.locator('[data-plan="pro"]')).toContainText('$49/mes');
+    await expect(page.locator('[data-plan="business"]')).toContainText('$99/mes');
+  });
+
+  test('a workspace created in Japanese gets Japanese starter templates', async ({ page }) => {
+    await page.goto('/signup');
+    await switchLang(page, 'ja');
+    await page.getByLabel('お名前').fill('田中 花子');
+    await page.getByLabel('会社名 / ワークスペース名').fill('海印物流');
+    await page.getByLabel('仕事用メールアドレス').fill(`owner-${unique()}@example.com`);
+    await page.getByLabel('パスワード').fill(PASSWORD);
+    await page.getByRole('button', { name: 'ワークスペースを作成' }).click();
+    await expect(page).toHaveURL(/\/dashboard$/);
+    await page.goto('/dashboard/templates');
+    await expect(page.getByText('取引先オンボーディング (Vendor Onboarding)')).toBeVisible();
+  });
+});
+
+test.describe('mobile (375px)', () => {
+  const viewport = { width: 375, height: 740 };
+  test.use({ viewport });
+
+  test('no horizontal overflow and the language menu stays in the header, top right, in all four languages', async ({ page, browser }) => {
+    for (const path of ['/', '/login', '/signup']) {
+      await page.goto(path);
+      for (const lang of LANGS) {
+        await switchLang(page, lang);
+        await expectFitsViewport(page);
+      }
+    }
+
+    await switchLang(page, 'en');
+    await signup(page, 'Haein Logistics International Co.');
+    await addRecipient(page, 'Borealis Freight');
+    const link = await createRequest(page);
+    for (const path of ['/dashboard', '/dashboard/requests', '/dashboard/expiry', '/dashboard/billing']) {
+      await page.goto(path);
+      for (const lang of LANGS) {
+        await switchLang(page, lang);
+        await expectFitsViewport(page);
+      }
+    }
+    await page.reload();
+    await expect(page.locator('html')).toHaveAttribute('lang', 'es');
+
+    const portal = await (await browser.newContext({ viewport })).newPage();
+    await portal.goto(link);
+    for (const lang of LANGS) {
+      await switchLang(portal, lang);
+      await expectFitsViewport(portal);
+    }
+    await portal.reload();
+    await expect(portal.locator('html')).toHaveAttribute('lang', 'es');
+    await expect(portal.getByTestId('lang-select')).toHaveValue('es');
   });
 });

@@ -1,0 +1,422 @@
+{
+  "errors": {
+    "invalid_input": "入力内容に誤りがあります。ご確認のうえ、もう一度お試しください。",
+    "email_invalid": "有効なメールアドレスを入力してください。",
+    "password_too_short": "パスワードは8文字以上で入力してください。",
+    "email_taken": "このメールアドレスは既に登録されています。",
+    "signup_disabled": "現在、新規登録を停止しています。",
+    "invalid_credentials": "メールアドレスまたはパスワードが正しくありません。",
+    "rate_limited": "試行回数が多すぎます。数分後にもう一度お試しください。",
+    "name_required": "必須項目をすべて入力してください。",
+    "not_found": "お探しの項目が見つかりませんでした。",
+    "limit_requests": "ご利用プランの有効なリクエスト数の上限に達しました。リクエストをアーカイブするか、アップグレードしてください。",
+    "limit_recipients": "ご利用プランの取引先数の上限に達しました。追加するにはアップグレードしてください。",
+    "plan_required": "この機能は現在のプランではご利用いただけません。",
+    "recipient_has_requests": "リクエストが存在する取引先は削除できません。",
+    "template_empty": "このテンプレートには書類がありません。先に書類を1件以上追加してください。",
+    "link_invalid": "このリンクは無効か、既に利用できなくなっています。送信者に新しいリンクを依頼してください。",
+    "item_locked": "この書類は既に承認されているため、差し替えできません。",
+    "file_missing": "アップロードするファイルを選択してください。",
+    "file_too_large": "ファイルサイズがこのワークスペースのアップロード上限を超えています。",
+    "file_type_invalid": "正規の PDF・JPG・PNG ファイルのみ受け付けます。",
+    "expiry_required": "この書類には有効期限の入力が必要です。",
+    "expiry_invalid": "有効な期限日を入力してください。",
+    "expiry_past": "有効期限に過去の日付は指定できません。",
+    "reason_required": "取引先が修正点を把握できるよう、差し戻し理由を入力してください。",
+    "invalid_state": "現在の状態ではこの操作を実行できません。",
+    "stale_review": "このページを開いた後に、取引先が新しいファイルをアップロードしました。最新のファイルを確認してから、もう一度判断してください。",
+    "billing_not_configured": "オンライン決済はまだ設定されていません。サポートまでお問い合わせください。",
+    "billing_failed": "決済ページを開けませんでした。しばらくしてからもう一度お試しください。",
+    "color_invalid": "色は6桁の HEX コードで入力してください。例: #2563eb",
+    "logo_invalid": "ロゴは 1MB 以下の PNG または JPG ファイルにしてください。",
+    "unknown": "問題が発生しました。もう一度お試しください。"
+  },
+  "status": {
+    "pending": "未提出",
+    "uploaded": "アップロード済み",
+    "approved": "承認済み",
+    "rejected": "差し戻し",
+    "expiring_soon": "期限間近",
+    "expired": "期限切れ"
+  },
+  "auditActions": {
+    "workspace.created": "ワークスペースを作成",
+    "workspace.branding_updated": "ブランディングを更新",
+    "recipient.created": "取引先を追加",
+    "recipient.deleted": "取引先を削除",
+    "template.created": "テンプレートを作成",
+    "template.deleted": "テンプレートを削除",
+    "request.created": "リクエストを作成",
+    "request.archived": "リクエストをアーカイブ",
+    "request.link_regenerated": "マジックリンクを再発行",
+    "request.invite_sent": "案内メールを送信",
+    "document.uploaded": "書類をアップロード",
+    "document.approved": "書類を承認",
+    "document.rejected": "書類を差し戻し",
+    "billing.plan_changed": "プランを変更"
+  },
+  "common": {
+    "appName": "DocCollect",
+    "save": "保存",
+    "delete": "削除",
+    "back": "戻る",
+    "required": "必須",
+    "optional": "任意",
+    "yes": "はい",
+    "no": "いいえ",
+    "none": "—",
+    "download": "ダウンロード",
+    "upgrade": "アップグレード",
+    "actions": "操作",
+    "created": "作成日",
+    "language": "言語",
+    "skipToContent": "本文へスキップ",
+    "mainNav": "メインナビゲーション"
+  },
+  "nav": {
+    "features": "機能",
+    "pricing": "料金",
+    "login": "ログイン",
+    "signup": "無料で始める",
+    "dashboard": "ダッシュボード",
+    "logout": "ログアウト",
+    "overview": "概要",
+    "requests": "書類リクエスト",
+    "recipients": "取引先",
+    "templates": "テンプレート",
+    "expiry": "期限管理",
+    "audit": "監査ログ",
+    "billing": "お支払い",
+    "settings": "設定"
+  },
+  "footer": {
+    "terms": "利用規約",
+    "privacy": "プライバシーポリシー",
+    "refund": "返金ポリシー",
+    "company": "事業者名",
+    "representative": "代表者",
+    "regNo": "事業者登録番号",
+    "address": "所在地",
+    "contact": "お問い合わせ",
+    "rights": "All rights reserved.",
+    "legal": "法的情報"
+  },
+  "landing": {
+    "eyebrow": "B2B チームのための書類コンプライアンス",
+    "heroTitle": "書類の催促はもう終わり。集めることに集中しましょう。",
+    "heroSub": "DocCollect は取引先・入社予定者・入居希望者に安全なリンクを1つ送るだけで、必要な書類をすべて回収し、期限が切れる前にお知らせします。",
+    "ctaPrimary": "無料で始める",
+    "ctaSecondary": "料金を見る",
+    "noCard": "無料プラン — クレジットカードは不要です。",
+    "industries": "会計・人事・物流・法務・不動産・代理店のチームのために",
+    "sample": [
+      "W-8BEN 税務フォーム",
+      "営業許可証",
+      "保険加入証明書",
+      "銀行口座確認書",
+      "署名済み NDA"
+    ],
+    "featuresTitle": "「送ってください」から「承認済み」まで、すべてを1か所で",
+    "features": [
+      {
+        "title": "リンク1つ、ログイン不要",
+        "body": "取引先は専用のマジックリンクからそのままアップロードできます。アカウントもパスワードも不要です。"
+      },
+      {
+        "title": "再利用できるリクエストテンプレート",
+        "body": "取引先オンボーディング、従業員 KYC、入居審査のテンプレートを標準搭載。独自の書類セットも数秒で追加できます。"
+      },
+      {
+        "title": "ワンクリックで審査",
+        "body": "書類を承認するか、理由を添えて差し戻します。取引先は修正点を確認して再アップロードできます。"
+      },
+      {
+        "title": "有効期限の管理",
+        "body": "許可証や保険証書には期限があります。30日以内・7日以内に切れる書類と、期限切れの書類をひと目で確認できます。"
+      },
+      {
+        "title": "監査ログ",
+        "body": "すべてのアップロード・承認・差し戻しを、誰が・いつ・どこから行ったかとともに記録します。"
+      },
+      {
+        "title": "検証済みのアップロード",
+        "body": "拡張子ではなくファイルの中身で検証します。正規の PDF・JPG・PNG だけが通過します。"
+      }
+    ],
+    "howTitle": "ご利用の流れ",
+    "steps": [
+      {
+        "title": "テンプレートを選ぶ",
+        "body": "必要な書類と、それぞれに有効期限が必要かどうかを決めます。"
+      },
+      {
+        "title": "リンクを送る",
+        "body": "取引先を登録すると、DocCollect が専用のアップロードページをメールで送ります。"
+      },
+      {
+        "title": "審査して、あとはおまかせ",
+        "body": "アップロードを承認または差し戻し、期限の管理は期限管理機能にまかせましょう。"
+      }
+    ],
+    "pricingTitle": "シンプルな料金",
+    "pricingSub": "無料で始めて、書類が増えたらアップグレード。"
+  },
+  "pricing": {
+    "perMonth": "/月",
+    "current": "現在のプラン",
+    "choose": "選択",
+    "startFree": "無料で始める",
+    "free": {
+      "name": "Free",
+      "blurb": "まずは試したい方に",
+      "features": [
+        "有効なリクエスト 3件",
+        "取引先 3社",
+        "ファイル最大 10MB",
+        "審査ワークフローと監査ログ"
+      ]
+    },
+    "pro": {
+      "name": "Pro",
+      "blurb": "成長中のチームに",
+      "features": [
+        "有効なリクエスト 50件",
+        "取引先 50社",
+        "ファイル最大 25MB",
+        "期限管理（30日 / 7日 / 期限切れ）",
+        "CSV エクスポート",
+        "期限リマインドメール"
+      ]
+    },
+    "business": {
+      "name": "Business",
+      "blurb": "大規模なコンプライアンスに",
+      "features": [
+        "リクエスト・取引先が無制限",
+        "Pro のすべての機能",
+        "監査ログのエクスポート",
+        "ホワイトラベルのロゴとブランドカラー"
+      ]
+    }
+  },
+  "auth": {
+    "loginTitle": "DocCollect にログイン",
+    "signupTitle": "ワークスペースを作成",
+    "email": "仕事用メールアドレス",
+    "password": "パスワード",
+    "passwordHint": "8文字以上で入力してください。",
+    "name": "お名前",
+    "workspaceName": "会社名 / ワークスペース名",
+    "loginCta": "ログイン",
+    "signupCta": "ワークスペースを作成",
+    "noAccount": "アカウントをお持ちでないですか？",
+    "haveAccount": "既にアカウントをお持ちですか？",
+    "signupClosed": "現在、新規登録を停止しています。ご利用を希望される場合はお問い合わせください。",
+    "agree": "アカウントを作成すると、次の内容に同意したものとみなされます:",
+    "and": "および"
+  },
+  "flash": {
+    "saved": "保存しました。",
+    "created": "作成しました。",
+    "deleted": "削除しました。",
+    "approved": "書類を承認しました。",
+    "rejected": "書類を差し戻しました。取引先に通知されます。",
+    "archived": "リクエストをアーカイブしました。",
+    "regenerated": "新しいリンクを発行しました。以前のリンクは使用できません。",
+    "invited": "案内メールを送信しました。",
+    "uploaded": "アップロードを受け付けました。ありがとうございます。",
+    "checkout": "ありがとうございます。お支払いが確認され次第、プランが更新されます。",
+    "upgraded": "プランをアップグレードしました。"
+  },
+  "dash": {
+    "title": "概要",
+    "welcome": "おかえりなさい",
+    "activeRequests": "有効なリクエスト",
+    "recipients": "取引先",
+    "awaitingReview": "審査待ち",
+    "completion": "全体の進捗",
+    "completionHint": "承認済みの書類",
+    "expiringSoon": "30日以内に期限切れ",
+    "expired": "期限切れ",
+    "breakdown": "ステータス別の書類",
+    "reviewQueue": "審査待ちの書類",
+    "reviewEmpty": "審査する書類はありません。新しいアップロードはここに表示されます。",
+    "planUsage": "プランの利用状況",
+    "unlimited": "無制限",
+    "getStartedTitle": "はじめに",
+    "getStarted": [
+      "取引先を登録する",
+      "テンプレートからリクエストを作成する",
+      "マジックリンクを共有してアップロードを審査する"
+    ]
+  },
+  "review": {
+    "approve": "承認",
+    "reject": "差し戻す",
+    "reasonPlaceholder": "差し戻しの理由",
+    "reasonLabel": "差し戻し理由",
+    "uploadedAt": "アップロード日時",
+    "expires": "有効期限",
+    "file": "ファイル",
+    "viewRequest": "リクエストを開く"
+  },
+  "requests": {
+    "title": "書類リクエスト",
+    "subtitle": "リクエストごとに、1つの取引先へ書類セットを割り当て、専用のアップロードリンクを発行します。",
+    "new": "新規リクエスト",
+    "recipient": "取引先",
+    "template": "テンプレート",
+    "titleLabel": "タイトル（任意）",
+    "titlePlaceholder": "空欄の場合はテンプレート名を使用します",
+    "create": "リクエストを作成してリンクを送信",
+    "empty": "リクエストはまだありません。",
+    "needRecipient": "先に取引先を登録してください。",
+    "progress": "進捗",
+    "statusActive": "進行中",
+    "statusArchived": "アーカイブ済み",
+    "state": "状態",
+    "request": "リクエスト",
+    "documents": "書類",
+    "document": "書類",
+    "magicLink": "取引先用アップロードリンク",
+    "magicLinkHint": "このリンクを知っている人は誰でも、このリクエストの書類をアップロードできます。取引先にのみ共有してください。",
+    "linkDisabled": "このリクエストはアーカイブ済みです。アップロードリンクは無効になっています。",
+    "regenerate": "リンクを再発行",
+    "resend": "案内メールを再送信",
+    "archive": "リクエストをアーカイブ",
+    "noFile": "ファイルなし",
+    "reason": "理由",
+    "usage": "有効なリクエストを使用中"
+  },
+  "recipients": {
+    "title": "取引先",
+    "subtitle": "書類を回収する取引先・従業員・入居者・顧客です。",
+    "new": "取引先を登録",
+    "company": "会社名",
+    "contact": "担当者名",
+    "email": "メールアドレス",
+    "locale": "メールの言語",
+    "create": "取引先を登録",
+    "empty": "取引先はまだ登録されていません。",
+    "requests": "リクエスト数",
+    "usage": "取引先を使用中"
+  },
+  "templates": {
+    "title": "テンプレート",
+    "subtitle": "繰り返し使える依頼書類のセットです。",
+    "new": "新規テンプレート",
+    "name": "テンプレート名",
+    "description": "説明（任意）",
+    "create": "テンプレートを作成",
+    "items": "書類",
+    "addItem": "書類を追加",
+    "itemName": "書類名",
+    "itemRequired": "必須",
+    "itemExpiry": "有効期限の入力が必要",
+    "noItems": "このテンプレートにはまだ書類がありません。",
+    "edit": "編集",
+    "deleteTemplate": "テンプレートを削除",
+    "expiryTag": "有効期限"
+  },
+  "expiry": {
+    "title": "期限管理",
+    "subtitle": "まもなく期限が切れる、または既に期限切れの承認済み書類です。",
+    "filterAll": "すべて",
+    "filter30": "30日以内",
+    "filter7": "7日以内",
+    "filterExpired": "期限切れ",
+    "export": "CSV エクスポート",
+    "empty": "条件に一致する書類はありません。",
+    "expiresOn": "有効期限",
+    "daysLeft": "残り日数",
+    "daysAgo": "日経過",
+    "locked": "期限管理と CSV エクスポートは Pro および Business プランでご利用いただけます。"
+  },
+  "audit": {
+    "title": "監査ログ",
+    "subtitle": "このワークスペースのすべてのアップロード・承認・差し戻し・変更の履歴です。",
+    "export": "CSV エクスポート",
+    "exportLocked": "監査ログのエクスポートは Business プランでご利用いただけます。",
+    "when": "日時 (UTC)",
+    "actor": "実行者",
+    "action": "操作",
+    "detail": "詳細",
+    "ip": "IP",
+    "empty": "アクティビティはまだありません。",
+    "actorTypes": {
+      "user": "チーム",
+      "recipient": "取引先",
+      "system": "システム"
+    }
+  },
+  "billing": {
+    "title": "お支払い",
+    "subtitle": "プランを管理します。決済は販売代理事業者（Merchant of Record）である Creem が安全に処理します。",
+    "currentPlan": "現在のプラン",
+    "status": "サブスクリプションの状態",
+    "statuses": {
+      "none": "サブスクリプションなし",
+      "active": "有効",
+      "canceling": "期間終了時に解約予定",
+      "canceled": "解約済み",
+      "expired": "期限切れ",
+      "paused": "一時停止中"
+    },
+    "accessUntil": "利用可能期限",
+    "upgradeTo": "アップグレード:",
+    "prorationHint": "既存のサブスクリプションをそのままアップグレードします。日割り計算した差額は、登録済みのお支払い方法に即時請求されます。",
+    "manage": "サブスクリプションを管理",
+    "manageHint": "カスタマーポータルで、お支払い方法の変更・請求書のダウンロード・解約ができます。",
+    "notConfigured": "このサーバーではオンライン決済がまだ設定されていません。",
+    "legal": "ご登録いただくと、次の内容に同意したものとみなされます:"
+  },
+  "settings": {
+    "title": "設定",
+    "workspace": "ワークスペース",
+    "workspaceName": "ワークスペース名",
+    "account": "アカウント",
+    "branding": "ホワイトラベル・ブランディング",
+    "brandingHint": "取引先のアップロードページに表示されます。",
+    "brandingLocked": "ロゴとブランドカラーの設定は Business プランでご利用いただけます。",
+    "color": "ブランドカラー (HEX)",
+    "logo": "ロゴ（PNG または JPG、最大 1MB）",
+    "removeLogo": "現在のロゴを削除",
+    "currentLogo": "現在のロゴ"
+  },
+  "portal": {
+    "title": "書類提出のお願い",
+    "greeting": "こんにちは、",
+    "intro": "より、以下の書類の提出依頼が届いています。各書類を PDF・JPG・PNG のいずれかでアップロードしてください。",
+    "progress": "承認済み",
+    "file": "ファイル",
+    "expiryDate": "有効期限",
+    "upload": "アップロード",
+    "replace": "ファイルを差し替え",
+    "reupload": "修正版をアップロード",
+    "renew": "更新した書類をアップロード",
+    "uploadedFile": "提出済みファイル",
+    "rejectedBecause": "差し戻し理由",
+    "lockedNote": "承認済み — 対応は不要です。",
+    "waitingNote": "受領済み — 審査をお待ちください。",
+    "expiredNote": "この書類は期限が切れています。更新した書類をアップロードしてください。",
+    "expiringNote": "この書類はまもなく期限が切れます。更新した書類を今すぐアップロードできます。",
+    "maxSize": "最大ファイルサイズ",
+    "invalidTitle": "このリンクは利用できません",
+    "invalidBody": "リンクが無効か、新しいリンクに置き換えられたか、リクエストが終了しています。送信者に新しいリンクを依頼してください。",
+    "poweredBy": "安全な書類回収サービス",
+    "privacyNote": "ファイルは依頼元の組織にのみ送信されます。"
+  },
+  "legal": {
+    "lastUpdated": "最終更新日",
+    "businessInfo": "事業者情報"
+  },
+  "notFound": {
+    "title": "ページが見つかりません",
+    "body": "お探しのページは存在しないか、アクセス権限がありません。",
+    "home": "ホームへ戻る"
+  },
+  "meta": {
+    "title": "DocCollect — 書類回収と有効期限の管理",
+    "description": "取引先・入社予定者・入居希望者から安全なリンク1つで書類を回収し、ワンクリックで審査し、すべての有効期限を管理します。"
+  }
+}

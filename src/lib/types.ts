@@ -1,6 +1,6 @@
 import type { Plan } from './plans';
 
-export type Locale = 'en' | 'ko';
+export type Locale = 'en' | 'ko' | 'ja' | 'es';
 export type ItemStatus = 'pending' | 'uploaded' | 'approved' | 'rejected';
 export type DisplayStatus = ItemStatus | 'expiring_soon' | 'expired';
 

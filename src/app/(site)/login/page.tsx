@@ -6,7 +6,9 @@ import { Flash, type SearchParams } from '@/components/Flash';
 import { getAuth } from '@/lib/auth/current';
 import { getI18n } from '@/lib/i18n/server';
 
-export const metadata: Metadata = { title: 'Log in' };
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: (await getI18n()).d.auth.loginCta };
+}
 
 export default async function LoginPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   if (await getAuth()) redirect('/dashboard');

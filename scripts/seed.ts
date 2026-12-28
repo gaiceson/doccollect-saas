@@ -9,6 +9,7 @@ import { getWorkspace, signup } from '../src/lib/services/auth';
 import { createRecipient } from '../src/lib/services/recipients';
 import { createRequest, portalLink } from '../src/lib/services/requests';
 import { listTemplates } from '../src/lib/services/templates';
+import { toLocale } from '../src/lib/validate';
 
 // Next.js loads .env for the server; plain Node scripts have to do it themselves.
 try {
@@ -33,7 +34,7 @@ async function main() {
         password,
         name: process.env.SEED_NAME ?? 'Workspace Owner',
         workspaceName: process.env.SEED_WORKSPACE ?? 'My Company',
-        locale: process.env.SEED_LOCALE === 'ko' ? 'ko' : 'en',
+        locale: toLocale(process.env.SEED_LOCALE),
       },
       { force: true },
     );
