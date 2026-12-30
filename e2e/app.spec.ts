@@ -808,3 +808,203 @@ test.describe('dashboard onboarding', () => {
     });
   });
 });
+
+test.describe('user guide and support', () => {
+  const copy: [Lang, { guide: string; contact: string; help: string; tipsTitle: string; more: string; terms: string[]; steps: string[]; faqFirst: string; legal: string[]; overviewTip: RegExp; requestsTip: RegExp }][] = [
+    ['en', { guide: 'User guide', contact: 'Contact support', help: 'Help', tipsTitle: 'Tips for this page', more: 'See the full user guide →', terms: ['Collection request link', 'Required checklist', 'Approve / request a fix'], steps: ['Choose a request template', 'Set the required documents', 'Send the link to your customer', 'Check and approve submissions'], faqFirst: 'Do my customers need to create an account?', legal: ['Terms of Service', 'Privacy Policy', 'Refund Policy'], overviewTip: /^The number cards/, requestsTip: /^Pick a recipient and a template/ }],
+    ['ko', { guide: '이용 가이드', contact: '문의하기', help: '도움말', tipsTitle: '이 화면 도움말', more: '전체 이용 가이드 보기 →', terms: ['수집 요청 링크', '필수 체크리스트', '제출 승인 / 보완 요청'], steps: ['요청 템플릿 선택', '필수 서류 항목 지정', '고객에게 링크 발송', '제출 확인·승인'], faqFirst: '고객도 회원가입을 해야 하나요?', legal: ['이용약관', '개인정보처리방침', '환불정책'], overviewTip: /^숫자 카드는/, requestsTip: /^거래처와 템플릿을 고르면/ }],
+    ['ja', { guide: 'ご利用ガイド', contact: 'お問い合わせ', help: 'ヘルプ', tipsTitle: 'この画面のヒント', more: 'ご利用ガイドをすべて見る →', terms: ['収集リクエストリンク', '必須チェックリスト', '提出の承認/修正依頼'], steps: ['リクエストのテンプレートを選ぶ', '必須の書類項目を指定する', 'お客様にリンクを送る', '提出を確認して承認する'], faqFirst: 'お客様もアカウント登録が必要ですか?', legal: [], overviewTip: /^数字のカードは/, requestsTip: /^取引先とテンプレートを選ぶと/ }],
+    ['es', { guide: 'Guía de uso', contact: 'Contactar con soporte', help: 'Ayuda', tipsTitle: 'Consejos para esta página', more: 'Ver la guía de uso completa →', terms: ['Enlace de solicitud de recopilación', 'Lista de documentos obligatorios', 'Aprobar / pedir una corrección'], steps: ['Elija una plantilla de solicitud', 'Defina los documentos obligatorios', 'Envíe el enlace a su cliente', 'Compruebe y apruebe las entregas'], faqFirst: '¿Mis clientes tienen que crear una cuenta?', legal: [], overviewTip: /^Las tarjetas resumen/, requestsTip: /^Elija un destinatario y una plantilla/ }],
+  ];
+
+  // One workspace for the whole group: sign-ups are rate limited per IP, log-ins have their own allowance.
+  let account: string | undefined;
+  async function enter(page: Page): Promise<void> {
+    if (!account) {
+      account = await signup(page, 'Haein Logistics International Co.');
+      return;
+    }
+    await page.goto('/login');
+    await page.getByLabel('Work email').fill(account);
+    await page.getByLabel('Password').fill(PASSWORD);
+    await page.getByRole('button', { name: 'Log in' }).click();
+    await expect(page).toHaveURL(/\/dashboard$/);
+  }
+
+  test('sidebar support area: guide link, contact modal with the support address, and legal links', async ({ page }) => {
+    await enter(page);
+    const support = page.getByTestId('side-support');
+    for (const [lang, t] of copy) {
+      await switchLang(page, lang);
+      await expect(support.getByTestId('nav-guide')).toHaveText(t.guide);
+      await expect(support.getByTestId('nav-guide')).toHaveAttribute('href', '/dashboard/guide');
+      await expect(support.getByTestId('contact-open')).toHaveText(t.contact);
+      if (t.legal.length) await expect(page.getByTestId('side-legal').locator('a')).toHaveText(t.legal);
+    }
+    expect(await page.getByTestId('side-legal').locator('a').evaluateAll((els) => els.map((el) => el.getAttribute('href')))).toEqual(['/terms', '/privacy', '/refund']);
+    // The support block sits under the main menu, separated by a line.
+    expect((await support.boundingBox())!.y).toBeGreaterThan((await page.locator('.side nav a[href="/dashboard/settings"]').boundingBox())!.y);
+    expect(await support.evaluate((el) => getComputedStyle(el).borderTopWidth)).toBe('1px');
+
+    await switchLang(page, 'ko');
+    const modal = page.getByTestId('contact-modal');
+    await expect(modal).toBeHidden();
+    await support.getByTestId('contact-open').click();
+    await expect(modal).toBeVisible();
+    await expect(modal.getByRole('heading')).toHaveText('문의하기');
+    await expect(modal.getByTestId('contact-email')).toHaveText('support@aiautodeck.com');
+    await expect(modal.getByTestId('contact-email')).toHaveAttribute('href', 'mailto:support@aiautodeck.com');
+    // The modal lives inside the sidebar, but its buttons keep the normal button colours (readable text).
+    const mailButton = modal.getByRole('link', { name: '메일 앱 열기' });
+    await expect(mailButton).toHaveAttribute('href', 'mailto:support@aiautodeck.com');
+    expect(await mailButton.evaluate((el) => getComputedStyle(el).color)).toBe('rgb(255, 255, 255)');
+    await modal.getByTestId('contact-close').click();
+    await expect(modal).toBeHidden();
+    await support.getByTestId('contact-open').click();
+    await page.keyboard.press('Escape');
+    await expect(modal).toBeHidden();
+
+    await support.getByTestId('nav-guide').click();
+    await expect(page).toHaveURL(/\/dashboard\/guide$/);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('이용 가이드');
+  });
+
+  test('"? Help" shows three tips for the current page and links to the full guide', async ({ page }) => {
+    await enter(page);
+    const button = page.getByTestId('help-button');
+    const panel = page.getByTestId('help-panel');
+    for (const [lang, t] of copy) {
+      await switchLang(page, lang);
+      await expect(button).toHaveText(`?${t.help}`);
+      await expect(button).toHaveAttribute('aria-expanded', 'false');
+      await button.click();
+      await expect(panel).toHaveAttribute('data-topic', 'overview');
+      await expect(panel.getByRole('heading')).toHaveText(t.tipsTitle);
+      await expect(panel.getByTestId('help-tip')).toHaveCount(3);
+      await expect(panel.getByTestId('help-tip').first()).toHaveText(t.overviewTip);
+      await expect(panel.getByTestId('help-more')).toHaveText(t.more);
+      await page.keyboard.press('Escape');
+      await expect(panel).toHaveCount(0);
+
+      await page.goto('/dashboard/requests');
+      await button.click();
+      await expect(panel).toHaveAttribute('data-topic', 'requests');
+      await expect(panel.getByTestId('help-tip').first()).toHaveText(t.requestsTip);
+      await page.goto('/dashboard');
+    }
+
+    // Each screen has its own tips; clicking elsewhere closes the panel; the link opens the guide.
+    await switchLang(page, 'en');
+    const topics: [string, string][] = [
+      ['/dashboard/recipients', 'recipients'],
+      ['/dashboard/templates', 'templates'],
+      ['/dashboard/expiry', 'expiry'],
+      ['/dashboard/audit', 'audit'],
+      ['/dashboard/billing', 'billing'],
+      ['/dashboard/settings', 'settings'],
+      ['/dashboard/guide', 'guide'],
+    ];
+    const seen = new Set<string>();
+    for (const [path, topic] of topics) {
+      await page.goto(path);
+      await button.click();
+      await expect(panel).toHaveAttribute('data-topic', topic);
+      await expect(panel.getByTestId('help-tip')).toHaveCount(3);
+      seen.add((await panel.getByTestId('help-tip').first().textContent())!);
+    }
+    expect(seen.size).toBe(topics.length);
+    await page.getByRole('heading', { level: 1 }).click();
+    await expect(panel).toHaveCount(0);
+
+    await addRecipient(page, 'Borealis Freight');
+    await createRequest(page);
+    await button.click();
+    await expect(panel).toHaveAttribute('data-topic', 'request');
+    await expect(panel.getByTestId('help-tip').first()).toContainText('Preview upload page');
+    await panel.getByTestId('help-more').click();
+    await expect(page).toHaveURL(/\/dashboard\/guide$/);
+    await expect(panel).toHaveCount(0);
+  });
+
+  test('/dashboard/guide has the four sections in every language, with working shortcuts', async ({ page }) => {
+    await enter(page);
+    await page.goto('/dashboard/guide');
+    for (const [lang, t] of copy) {
+      await switchLang(page, lang);
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText(t.guide);
+      await expect(page.getByTestId('guide-terms').locator('dt')).toHaveText(t.terms);
+      await expect(page.getByTestId('guide-step').locator('strong')).toHaveText(t.steps);
+      await expect(page.getByTestId('guide-go')).toHaveCount(4);
+      await expect(page.getByTestId('guide-mock')).toContainText('Haein Logistics');
+      const faq = page.getByTestId('guide-faq-item');
+      await expect(faq).toHaveCount(5);
+      await expect(faq.first().locator('summary')).toHaveText(t.faqFirst);
+      await expect(page.getByTestId('guide-faq').getByTestId('contact-open')).toHaveText(t.contact);
+    }
+
+    await switchLang(page, 'en');
+    await expect(page.getByTestId('guide-preview')).toContainText('sees the checklist and uploads files without signing up');
+    // Answers open on click and say what the product really does.
+    const faq = page.getByTestId('guide-faq-item');
+    await expect(faq.nth(0).locator('p')).toBeHidden();
+    await faq.nth(0).locator('summary').click();
+    await expect(faq.nth(0).locator('p')).toContainText('No.');
+    await faq.nth(4).locator('summary').click();
+    await expect(faq.nth(4).locator('p')).toContainText('Pro ($49/month)');
+    await expect(faq.nth(4).locator('p')).toContainText('Business ($99/month)');
+
+    // Shortcuts: templates → the first template → requests → the review queue.
+    const hrefs = await page.getByTestId('guide-go').evaluateAll((els) => els.map((el) => el.getAttribute('href')));
+    expect(hrefs[0]).toBe('/dashboard/templates');
+    expect(hrefs[1]).toMatch(/^\/dashboard\/templates\/[\w-]{22}$/);
+    expect(hrefs.slice(2)).toEqual(['/dashboard/requests', '/dashboard#review']);
+    await page.getByTestId('guide-go').nth(1).click();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Vendor Onboarding');
+    await page.goto('/dashboard/guide');
+    await page.getByTestId('guide-go').nth(3).click();
+    await expect(page).toHaveURL(/\/dashboard#review$/);
+
+    // The contact button at the end of the FAQ opens the same modal.
+    await page.goto('/dashboard/guide');
+    await page.getByTestId('guide-faq').getByTestId('contact-open').click();
+    await expect(page.getByTestId('guide-faq').getByTestId('contact-email')).toHaveText('support@aiautodeck.com');
+
+    // The guide is for signed-in teams only.
+    await page.context().clearCookies({ name: 'dc_session' });
+    await page.goto('/dashboard/guide');
+    await expect(page).toHaveURL(/\/login/);
+  });
+
+  test.describe('on a phone', () => {
+    test.use({ viewport: { width: 375, height: 740 } });
+
+    test('guide, help panel and contact modal fit 375px in all four languages', async ({ page }) => {
+      await enter(page);
+      await page.goto('/dashboard/guide');
+      const inViewport = async (locator: Locator) => {
+        const box = (await locator.boundingBox())!;
+        expect(box.x).toBeGreaterThanOrEqual(0);
+        expect(box.x + box.width).toBeLessThanOrEqual(375);
+      };
+      for (const lang of LANGS) {
+        await switchLang(page, lang);
+        await expectFitsViewport(page);
+        await page.getByTestId('guide-faq-item').nth(4).locator('summary').click();
+        await expectFitsViewport(page);
+        await page.getByTestId('guide-faq-item').nth(4).locator('summary').click();
+
+        await page.getByTestId('help-button').click();
+        await inViewport(page.getByTestId('help-panel'));
+        await expectFitsViewport(page);
+        await page.keyboard.press('Escape');
+
+        await page.getByTestId('side-support').getByTestId('contact-open').click();
+        await inViewport(page.getByTestId('side-support').getByTestId('contact-modal'));
+        await page.keyboard.press('Escape');
+        // On a phone the legal links stay in the page footer, not in the stacked sidebar.
+        await expect(page.getByTestId('side-legal')).toBeHidden();
+        await expect(page.locator('.main-legal a')).toHaveCount(3);
+      }
+    });
+  });
+});

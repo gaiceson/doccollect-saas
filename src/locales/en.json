@@ -91,7 +91,10 @@
     "expiry": "Expiry tracker",
     "audit": "Activity",
     "billing": "Billing",
-    "settings": "Settings"
+    "settings": "Settings",
+    "guide": "User guide",
+    "contact": "Contact support",
+    "support": "Support"
   },
   "footer": {
     "terms": "Terms of Service",
@@ -465,5 +468,139 @@
   "meta": {
     "title": "DocCollect — Document collection & expiry tracking",
     "description": "Collect documents from vendors, hires and tenants through one secure link, review them in one click and track every expiry date."
+  },
+  "help": {
+    "button": "Help",
+    "title": "Tips for this page",
+    "more": "See the full user guide",
+    "tips": {
+      "overview": [
+        "The number cards summarise every active request; completion counts approved documents.",
+        "New uploads appear under “Awaiting review” — approve or reject them right here.",
+        "Use “+ New request” at the top right to start collecting documents."
+      ],
+      "requests": [
+        "Pick a recipient and a template: the upload link is emailed to them automatically.",
+        "If the form is hidden, add a recipient first.",
+        "Archiving a finished request disables its link and frees a slot on your plan."
+      ],
+      "request": [
+        "“Preview upload page” opens exactly what your customer sees.",
+        "Approve each file, or reject it with a reason — the recipient is emailed and can upload again.",
+        "“Regenerate link” replaces the upload link; the old one stops working at once."
+      ],
+      "recipients": [
+        "A recipient is the customer or vendor contact who uploads documents; they never need an account.",
+        "“Email language” sets the language of the invitation email they receive.",
+        "Recipients with request history cannot be deleted, so your records stay complete."
+      ],
+      "templates": [
+        "A template is a reusable checklist of documents; starter templates are ready to use.",
+        "Mark each document as required and choose whether it needs an expiry date.",
+        "Editing a template only affects new requests — requests already sent keep their checklist."
+      ],
+      "expiry": [
+        "Approved documents with an expiry date are listed here as the date approaches or passes.",
+        "Filter by 30 days, 7 days or expired, and export the list as CSV.",
+        "Expiry tracking and reminder emails are part of the Pro and Business plans."
+      ],
+      "audit": [
+        "Every upload, approval, rejection and settings change is recorded with who did it and when.",
+        "Entries are read-only: nobody on your team can edit or remove them.",
+        "CSV export of this record is available on the Business plan."
+      ],
+      "billing": [
+        "Your current plan and subscription status are shown at the top.",
+        "An upgrade takes effect as soon as the payment is confirmed; payments are processed by Creem.",
+        "Use “Manage subscription” to change the payment method, download invoices or cancel."
+      ],
+      "settings": [
+        "Rename your workspace here — the name appears in emails and on the upload page.",
+        "On the Business plan you can add your logo and brand colour to the upload page.",
+        "Use the language menu at the top right to change the dashboard language at any time."
+      ],
+      "guide": [
+        "Read the three terms first, then follow the four steps in order.",
+        "Each step has a “Go” button that opens the right screen.",
+        "Still stuck? Use “Contact support” at the bottom of this page."
+      ]
+    }
+  },
+  "contact": {
+    "title": "Contact support",
+    "body": "Email us your question and we will get back to you. Mentioning your workspace name and attaching a screenshot helps us answer faster.",
+    "emailLabel": "Support email",
+    "copy": "Copy address",
+    "copied": "Copied",
+    "mail": "Open mail app",
+    "close": "Close"
+  },
+  "guide": {
+    "title": "User guide",
+    "subtitle": "Everything you need to collect documents with DocCollect, in about three minutes.",
+    "termsTitle": "Three terms in 10 seconds",
+    "terms": [
+      {
+        "term": "Collection request link",
+        "body": "A private URL your customer opens to upload documents — no sign-up needed. In the app it is labelled “Recipient upload link”."
+      },
+      {
+        "term": "Required checklist",
+        "body": "The documents you must receive. In a template, mark each item as required and choose whether it needs an expiry date."
+      },
+      {
+        "term": "Approve / request a fix",
+        "body": "Review each uploaded file: approve it, or reject it with a reason so the customer can upload a corrected file."
+      }
+    ],
+    "stepsTitle": "Four-step checklist",
+    "steps": [
+      {
+        "title": "Choose a request template",
+        "body": "Start from a ready-made template or create your own."
+      },
+      {
+        "title": "Set the required documents",
+        "body": "Add documents to the template and mark which ones are required."
+      },
+      {
+        "title": "Send the link to your customer",
+        "body": "Create a request: the upload link is emailed automatically, and you can copy it too."
+      },
+      {
+        "title": "Check and approve submissions",
+        "body": "Uploaded files wait in the review queue on the overview page."
+      }
+    ],
+    "go": "Go",
+    "previewTitle": "What your customer sees",
+    "previewBody": "A customer who receives the link sees the checklist and uploads files without signing up.",
+    "previewHint": "To see the real page, open any request and click “Preview upload page”.",
+    "previewCta": "Open requests",
+    "faqTitle": "Frequently asked questions",
+    "faq": [
+      {
+        "q": "Do my customers need to create an account?",
+        "a": "No. They simply open the link you send and upload their files. Only your own team signs in."
+      },
+      {
+        "q": "How are files protected, and who can access them?",
+        "a": "Uploaded files can be downloaded only by signed-in members of your workspace; other workspaces cannot reach them. Each upload link is individually signed, can be regenerated at any time (the old link stops working) and is disabled when you archive the request. Only PDF, JPG and PNG files are accepted, and every action is recorded under Activity."
+      },
+      {
+        "q": "How do I remind a customer who has not submitted yet?",
+        "a": "Open the request and click “Resend invitation email” (up to 5 times per hour for each request), or copy the link and send it yourself. Automatic emails exist for expiry dates only: on Pro and Business the workspace owner is emailed when approved documents are about to expire."
+      },
+      {
+        "q": "Can I download all submitted files at once?",
+        "a": "Not yet. For now, download files one at a time from the request page or the review queue. On Pro and Business you can export the expiry list as CSV, and on Business the activity record as well."
+      },
+      {
+        "q": "What is the difference between the plans?",
+        "a": "Free: 3 active requests, 3 recipients, files up to 10 MB. Pro ($49/month): 50 active requests, 50 recipients, files up to 25 MB, expiry tracking, CSV export and expiry reminder emails. Business ($99/month): unlimited requests and recipients, activity export, and your own logo and brand colour on the upload page."
+      }
+    ],
+    "contactTitle": "Did not find your answer?",
+    "contactBody": "Email our support team and we will help you."
   }
 }

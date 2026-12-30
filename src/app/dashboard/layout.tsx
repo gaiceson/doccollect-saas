@@ -2,6 +2,8 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { logoutAction } from '@/app/actions';
+import { ContactButton } from '@/components/ContactButton';
+import { HelpButton } from '@/components/HelpButton';
 import { LangSelect } from '@/components/LangSelect';
 import { LegalLinks, Logo } from '@/components/SiteChrome';
 import { requireAuth } from '@/lib/auth/current';
@@ -45,6 +47,12 @@ export default async function DashboardLayout({ children }: { children: ReactNod
             </Link>
           ))}
         </nav>
+        <nav className="side-support" aria-label={n.support} data-testid="side-support">
+          <Link href="/dashboard/guide" data-testid="nav-guide">
+            {n.guide}
+          </Link>
+          <ContactButton className="side-link" />
+        </nav>
         <div className="bottom">
           <span className="small muted" style={{ overflowWrap: 'anywhere' }}>
             {user.email}
@@ -52,14 +60,18 @@ export default async function DashboardLayout({ children }: { children: ReactNod
           <form action={logoutAction}>
             <button className="btn btn-ghost btn-sm">{n.logout}</button>
           </form>
+          <p className="side-legal" data-testid="side-legal">
+            <LegalLinks d={d} />
+          </p>
         </div>
       </aside>
       <div className="main">
         <div className="topbar">
+          <HelpButton />
           <LangSelect />
         </div>
         <main id="main">{children}</main>
-        <footer className="small muted row" style={{ marginTop: 40 }}>
+        <footer className="small muted row main-legal" style={{ marginTop: 40 }}>
           <LegalLinks d={d} />
         </footer>
       </div>

@@ -91,7 +91,10 @@
     "expiry": "Vencimientos",
     "audit": "Actividad",
     "billing": "Facturación",
-    "settings": "Configuración"
+    "settings": "Configuración",
+    "guide": "Guía de uso",
+    "contact": "Contactar con soporte",
+    "support": "Soporte"
   },
   "footer": {
     "terms": "Términos del servicio",
@@ -465,5 +468,139 @@
   "meta": {
     "title": "DocCollect — Recopilación de documentos y control de vencimientos",
     "description": "Recopile documentos de proveedores, empleados e inquilinos con un único enlace seguro, revíselos en un clic y controle cada fecha de vencimiento."
+  },
+  "help": {
+    "button": "Ayuda",
+    "title": "Consejos para esta página",
+    "more": "Ver la guía de uso completa",
+    "tips": {
+      "overview": [
+        "Las tarjetas resumen todas las solicitudes activas; el progreso cuenta los documentos aprobados.",
+        "Las nuevas subidas aparecen en «Pendientes de revisión»: apruébelas o rechácelas aquí mismo.",
+        "Use «+ Nueva solicitud», arriba a la derecha, para empezar a recopilar documentos."
+      ],
+      "requests": [
+        "Elija un destinatario y una plantilla: el enlace de subida se le envía por correo automáticamente.",
+        "Si no ve el formulario, añada primero un destinatario.",
+        "Archivar una solicitud terminada desactiva su enlace y libera un hueco en su plan."
+      ],
+      "request": [
+        "«Vista previa de la página de subida» abre exactamente lo que ve su cliente.",
+        "Apruebe cada archivo o rechácelo indicando un motivo: el destinatario recibe un correo y puede volver a subirlo.",
+        "«Regenerar enlace» sustituye el enlace de subida; el anterior deja de funcionar de inmediato."
+      ],
+      "recipients": [
+        "Un destinatario es el contacto del cliente o proveedor que sube documentos; nunca necesita una cuenta.",
+        "«Idioma del correo» define el idioma del correo de invitación que recibe.",
+        "Los destinatarios con historial de solicitudes no se pueden eliminar, para conservar los registros."
+      ],
+      "templates": [
+        "Una plantilla es una lista reutilizable de documentos; ya hay plantillas iniciales listas para usar.",
+        "Marque cada documento como obligatorio e indique si necesita fecha de vencimiento.",
+        "Editar una plantilla solo afecta a las nuevas solicitudes: las ya enviadas conservan su lista."
+      ],
+      "expiry": [
+        "Aquí aparecen los documentos aprobados con fecha de vencimiento cuando esta se acerca o ya ha pasado.",
+        "Filtre por 30 días, 7 días o vencidos y exporte la lista en CSV.",
+        "El control de vencimientos y los correos de aviso forman parte de los planes Pro y Business."
+      ],
+      "audit": [
+        "Cada subida, aprobación, rechazo y cambio de configuración queda registrado con quién lo hizo y cuándo.",
+        "Las entradas son de solo lectura: nadie de su equipo puede editarlas ni eliminarlas.",
+        "La exportación en CSV de este registro está disponible en el plan Business."
+      ],
+      "billing": [
+        "Arriba se muestran su plan actual y el estado de la suscripción.",
+        "La mejora se aplica en cuanto se confirma el pago; los pagos los procesa Creem.",
+        "Use «Gestionar suscripción» para cambiar el método de pago, descargar facturas o cancelar."
+      ],
+      "settings": [
+        "Cambie aquí el nombre del espacio de trabajo: aparece en los correos y en la página de subida.",
+        "En el plan Business puede añadir su logotipo y color de marca a la página de subida.",
+        "Use el menú de idioma, arriba a la derecha, para cambiar el idioma del panel cuando quiera."
+      ],
+      "guide": [
+        "Lea primero los tres términos y luego siga los cuatro pasos en orden.",
+        "Cada paso tiene un botón «Ir» que abre la pantalla correspondiente.",
+        "¿Sigue con dudas? Use «Contactar con soporte» al final de esta página."
+      ]
+    }
+  },
+  "contact": {
+    "title": "Contactar con soporte",
+    "body": "Envíenos su consulta por correo y le responderemos. Si indica el nombre de su espacio de trabajo y adjunta una captura de pantalla, podremos ayudarle antes.",
+    "emailLabel": "Correo de soporte",
+    "copy": "Copiar dirección",
+    "copied": "Copiado",
+    "mail": "Abrir aplicación de correo",
+    "close": "Cerrar"
+  },
+  "guide": {
+    "title": "Guía de uso",
+    "subtitle": "Todo lo que necesita para recopilar documentos con DocCollect, en unos tres minutos.",
+    "termsTitle": "Tres términos en 10 segundos",
+    "terms": [
+      {
+        "term": "Enlace de solicitud de recopilación",
+        "body": "Una URL privada que su cliente abre para subir documentos, sin registrarse. En la aplicación aparece como «Enlace de subida del destinatario»."
+      },
+      {
+        "term": "Lista de documentos obligatorios",
+        "body": "Los documentos que debe recibir sin falta. En una plantilla, marque cada elemento como obligatorio e indique si necesita fecha de vencimiento."
+      },
+      {
+        "term": "Aprobar / pedir una corrección",
+        "body": "Revise cada archivo subido: apruébelo o rechácelo indicando un motivo para que el cliente suba un archivo corregido."
+      }
+    ],
+    "stepsTitle": "Lista de cuatro pasos",
+    "steps": [
+      {
+        "title": "Elija una plantilla de solicitud",
+        "body": "Parta de una plantilla ya preparada o cree la suya."
+      },
+      {
+        "title": "Defina los documentos obligatorios",
+        "body": "Añada documentos a la plantilla y marque cuáles son obligatorios."
+      },
+      {
+        "title": "Envíe el enlace a su cliente",
+        "body": "Cree una solicitud: el enlace de subida se envía por correo automáticamente y también puede copiarlo."
+      },
+      {
+        "title": "Compruebe y apruebe las entregas",
+        "body": "Los archivos subidos esperan en la cola de revisión de la página de resumen."
+      }
+    ],
+    "go": "Ir",
+    "previewTitle": "Lo que ve su cliente",
+    "previewBody": "El cliente que recibe el enlace ve la lista de documentos y sube los archivos sin registrarse.",
+    "previewHint": "Para ver la página real, abra cualquier solicitud y pulse «Vista previa de la página de subida».",
+    "previewCta": "Abrir solicitudes",
+    "faqTitle": "Preguntas frecuentes",
+    "faq": [
+      {
+        "q": "¿Mis clientes tienen que crear una cuenta?",
+        "a": "No. Solo abren el enlace que usted les envía y suben sus archivos. Únicamente su equipo inicia sesión."
+      },
+      {
+        "q": "¿Cómo se protegen los archivos y quién puede acceder a ellos?",
+        "a": "Los archivos subidos solo pueden descargarlos los miembros de su espacio de trabajo que hayan iniciado sesión; otros espacios de trabajo no pueden acceder. Cada enlace de subida está firmado individualmente, se puede regenerar en cualquier momento (el anterior deja de funcionar) y se desactiva al archivar la solicitud. Solo se aceptan archivos PDF, JPG y PNG, y cada acción queda registrada en Actividad."
+      },
+      {
+        "q": "¿Cómo recuerdo a un cliente que aún no ha entregado?",
+        "a": "Abra la solicitud y pulse «Reenviar correo de invitación» (hasta 5 veces por hora en cada solicitud), o copie el enlace y envíelo usted mismo. Los correos automáticos solo existen para las fechas de vencimiento: en Pro y Business, el propietario del espacio de trabajo recibe un correo cuando los documentos aprobados están a punto de vencer."
+      },
+      {
+        "q": "¿Puedo descargar todos los archivos entregados de una vez?",
+        "a": "Todavía no. Por ahora, descargue los archivos uno a uno desde la página de la solicitud o la cola de revisión. En Pro y Business puede exportar la lista de vencimientos en CSV y, en Business, también el registro de actividad."
+      },
+      {
+        "q": "¿En qué se diferencian los planes?",
+        "a": "Free: 3 solicitudes activas, 3 destinatarios, archivos de hasta 10 MB. Pro ($49/mes): 50 solicitudes activas, 50 destinatarios, archivos de hasta 25 MB, control de vencimientos, exportación CSV y correos de aviso de vencimiento. Business ($99/mes): solicitudes y destinatarios ilimitados, exportación de la actividad y su propio logotipo y color de marca en la página de subida."
+      }
+    ],
+    "contactTitle": "¿No ha encontrado su respuesta?",
+    "contactBody": "Escriba a nuestro equipo de soporte y le ayudaremos."
   }
 }
